@@ -2,6 +2,7 @@
 /* Liste des pièces : tri, rotation, échelle, quantités, copies, sélection. */
 
 import { languageLocale, translate } from "../i18n/i18n.js";
+import { refreshPartHover } from "./part-hover.js";
 import { resizeManualPart } from "../project/manual-parts.js";
 import { isNamedLayer, partDisplayName, partScale, rotationChoice, rotationFromChoice } from "../project/parts.js";
 import { turnPart } from "../project/turn-part.js";
@@ -159,6 +160,7 @@ export function renderPartsList() {
             '" aria-label="' +
             escapeHtml(translate("piece.nameLbl", { n: i + 1 })) +
             '">' +
+            quantityInput(t, i) +
             '<button class="mini tb" type="button" data-act="dup" title="' +
             escapeHtml(translate("piece.dup")) +
             '" aria-label="' +
@@ -172,8 +174,8 @@ export function renderPartsList() {
                 '">×</button>'
               : "") +
             "</div>" +
-            '<div class="tline">' +
-            quantityLine(t, i) +
+            '<div class="tline opts">' +
+            quantityMode(t, i) +
             '<label class="rot" title="' +
             escapeHtml(translate("pieces.keepHint")) +
             '"><select id="t' +
@@ -236,11 +238,12 @@ export function renderPartsList() {
     : '<p class="hint">' + escapeHtml(translate("pieces.empty")) + "</p>";
   updateSelectionCount();
   markUnplacedParts();
+  refreshPartHover();
 }
 
-/* Quantité d'une pièce : [Nombre fixe | Remplir au maximum] + nombre, ou les menus du remplissage ;
-   pour une pièce d'un kit, seulement « Qté / kit ». Puis le kit de la pièce. */
-function quantityLine(t, i) {
+/* Mode de quantité d'une pièce : [Nombre fixe | Remplir au maximum] ou les menus du remplissage (caché pour une
+   pièce d'un kit), puis le kit de la pièce. Le nombre lui-même est sur la ligne du nom (quantityInput). */
+function quantityMode(t, i) {
   var kit = kitOf(t),
     fill = !kit && t.fill ? t.fill : null;
   return (
@@ -249,6 +252,15 @@ function quantityLine(t, i) {
     ">" +
     fillPickerHtml("t" + i + "-f", fill, translate("piece.fillNone"), translate("piece.fillLbl", { n: i + 1 })) +
     "</span>" +
+    kitSelect(t, i)
+  );
+}
+
+/* Nombre d'exemplaires (« Qté / kit » pour une pièce d'un kit), caché quand la pièce remplit un panneau */
+function quantityInput(t, i) {
+  var kit = kitOf(t),
+    fill = !kit && t.fill ? t.fill : null;
+  return (
     '<label class="qty"' +
     (fill ? " hidden" : "") +
     '><span class="qlbl">' +
@@ -258,8 +270,7 @@ function quantityLine(t, i) {
     i +
     '-q" data-k="qty" inputmode="numeric" min="0" step="1" value="' +
     escapeHtml(t.qty) +
-    '"></label>' +
-    kitSelect(t, i)
+    '"></label>'
   );
 }
 

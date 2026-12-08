@@ -322,3 +322,12 @@
 .mill-spindle-help li + li {
   margin-top: 4px;
 }
+/* rappel de la matière du projet, en tête de l'onglet */
+.ctx-line {
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}

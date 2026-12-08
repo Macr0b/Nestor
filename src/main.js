@@ -17,6 +17,7 @@ import { bindPanelsEditor } from "./ui/panels-editor.js";
 import { bindPartsList } from "./ui/parts-list.js";
 import { renderAll } from "./ui/render-all.js";
 import { bindResultView } from "./ui/result-view.js";
+import { bindPartHover } from "./ui/part-hover.js";
 import { bindSettingsDialog } from "./ui/settings-dialog.js";
 import { bindProfilePanel, showLoadedProfile } from "./ui/profile-panel.js";
 import { loadExportTotal } from "./ui/export-total.js";
@@ -26,6 +27,9 @@ import { bindModalFocusTrap } from "./ui/modal.js";
 import { bindGuide } from "./ui/guide-dialog.js";
 import { bindKitBox } from "./ui/kit-box.js";
 import { bindFoldBlocks } from "./ui/fold-blocks.js";
+import { bindExplanations } from "./ui/explain.js";
+import { bindQuickInput } from "./ui/quick-input.js";
+import { bindUndo, resetHistory } from "./ui/undo.js";
 import { bindTabs } from "./ui/tabs.js";
 import { bindUpdates } from "./ui/updates.js";
 import { APP_VERSION } from "./version.js";
@@ -38,6 +42,7 @@ async function start() {
   bindFilesPanel();
   bindManualPartsPanel();
   bindResultView();
+  bindPartHover();
   bindPartsList();
   bindPanelsEditor();
   bindPreferences();
@@ -49,6 +54,9 @@ async function start() {
   bindGuide();
   bindKitBox();
   bindFoldBlocks();
+  bindExplanations();
+  bindQuickInput();
+  bindUndo();
   bindInstall();
   bindUpdates();
   bindMaterialsTab();
@@ -69,6 +77,8 @@ async function start() {
   refreshCostTab();
   refreshInstallButton();
   showLoadedProfile();
+  // point de départ d'Annuler : le projet tel qu'il s'ouvre
+  resetHistory();
   const versionLabel = document.getElementById("cartVer");
   if (versionLabel) versionLabel.textContent = APP_VERSION;
   loadExportTotal();

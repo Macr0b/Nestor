@@ -37,9 +37,11 @@ function fractionMode() {
 }
 
 /* Attributs d'un champ de longueur écrit en HTML : type et valeur selon les unités. */
+// champ texte dans tous les cas : on peut y taper un calcul (« 600-2*5 », voir quick-input.js), marqué data-len
 export function lengthInputAttributes(mm) {
   return (
-    (fractionMode() ? 'type="text" inputmode="text"' : 'type="number" inputmode="decimal" step="any"') +
+    (fractionMode() ? 'type="text" inputmode="text"' : 'type="text" inputmode="decimal"') +
+    " data-len" +
     ' value="' +
     escapeHtml(lengthFieldValue(mm)) +
     '"'
@@ -48,9 +50,9 @@ export function lengthInputAttributes(mm) {
 
 /* Remplit un champ de longueur déjà dans la page. */
 export function setLengthField(field, mm) {
-  field.type = fractionMode() ? "text" : "number";
+  field.type = "text";
   field.inputMode = fractionMode() ? "text" : "decimal";
-  if (!fractionMode()) field.step = "any";
+  field.dataset.len = "";
   field.value = lengthFieldValue(mm);
 }
 

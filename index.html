@@ -112,13 +112,13 @@
         </div>
         <form class="manual-form" id="manualForm" hidden>
           <label class="f m-name"><span data-i18n="manual.name">Pièce</span><input type="text" id="manName" maxlength="200" data-i18n-ph="manual.namePh" placeholder="Côté"></label>
-          <label class="f"><span data-i18n="panel.L">Longueur (↑)</span><input id="manL" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="f"><span data-i18n="panel.W">Largeur (→)</span><input id="manW" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="f"><span data-i18n="panel.L">Longueur (↑)</span><input data-len id="manL" type="text" inputmode="decimal" min="0" step="any"></label>
+          <label class="f"><span data-i18n="panel.W">Largeur (→)</span><input data-len id="manW" type="text" inputmode="decimal" min="0" step="any"></label>
           <label class="f m-qty"><span data-i18n="piece.qty">Qté</span><input id="manQty" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
           <label class="m-fixed"><input type="checkbox" id="manFixed"> <span data-i18n="piece.rotFix">Sens fixe</span></label>
-          <button type="submit" class="btn" data-i18n="manual.add">Ajouter</button>
+          <span class="m-add"><button type="submit" class="btn" data-i18n="manual.add">Ajouter</button> <button type="button" class="xp-btn" aria-controls="xpManual" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span>
           <p class="hint m-msg" id="manualMsg" aria-live="polite"></p>
-          <p class="hint m-hint" data-i18n="manual.hint">Colle aussi des lignes d’un tableur dans un champ : nom, longueur, largeur, quantité. Les pièces ajoutées rejoignent la liste des pièces, où tu changes leur nom, leurs cotes, leur quantité et leur sens.</p>
+          <p class="hint m-hint xp" id="xpManual" hidden data-i18n="manual.hint">Colle aussi des lignes d’un tableur dans un champ : nom, longueur, largeur, quantité. Les pièces ajoutées rejoignent la liste des pièces, où tu changes leur nom, leurs cotes, leur quantité et leur sens.</p>
         </form>
         <div id="srcFilePane">
         <label class="drop" id="drop">
@@ -150,12 +150,13 @@
           <div class="pnl phd" aria-hidden="true"><span class="pcol"></span><span data-i18n="panel.L">Longueur (↑)</span><span></span><span data-i18n="panel.W">Largeur (→)</span><span data-i18n="panel.qty">Stock</span><span data-i18n="origin.short">Repère</span><span></span><span></span></div>
           <div class="pnls" id="panels"></div>
         </div>
-        <div class="row" style="align-items:center"><button class="btn sm" id="btnAddPanel" type="button" data-i18n="panel.add">+ Ajouter un panneau</button><button class="btn sm" id="btnAddBought" type="button" data-i18n="panel.addBought" hidden>+ Ajouter un panneau acheté</button></div>
-        <p class="hint"><strong data-i18n="origin.title">Repère de placement (zéro machine)</strong> · <span data-i18n="origin.hint">Les pièces se regroupent à partir de ce point, et c’est le zéro des fichiers exportés.</span></p>
-        <p class="hint" data-i18n="panel.hint">Les panneaux sont utilisés dans l’ordre de la liste. Stock vide = illimité.</p>
+        <div class="row" style="align-items:center"><button class="btn sm" id="btnAddPanel" type="button" data-i18n="panel.add">+ Ajouter un panneau</button><button class="btn sm" id="btnAddBought" type="button" data-i18n="panel.addBought" hidden>+ Ajouter un panneau acheté</button><button type="button" class="xp-btn" aria-controls="xpPanels" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></div>
+        <p class="hint"><strong data-i18n="origin.title">Repère de placement (zéro machine)</strong> <button type="button" class="xp-btn" aria-controls="xpOrigin" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></p>
+        <p class="hint xp" id="xpOrigin" hidden data-i18n="origin.hint">Les pièces se regroupent à partir de ce point, et c’est le zéro des fichiers exportés.</p>
+        <p class="hint xp" id="xpPanels" hidden data-i18n="panel.hint">Les panneaux sont utilisés dans l’ordre de la liste. Stock vide = illimité.</p>
         <div class="g4">
-          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input type="number" id="sG" inputmode="decimal" min="0" step="0.5"></label>
-          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input type="number" id="sM" inputmode="decimal" min="0" step="0.5"></label>
+          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input data-len type="text" id="sG" inputmode="decimal" min="0" step="0.5"></label>
+          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input data-len type="text" id="sM" inputmode="decimal" min="0" step="0.5"></label>
         </div>
         <p class="hint lock-hint" id="lockHint" data-i18n="lock.fieldsHint" hidden></p>
         <p class="hint gap-tool"><span id="toolIntro"></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnGapFromTool"></button> <span id="gapFromToolHow"></span></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnMarginFromTool"></button> <span id="marginFromToolHow"></span></span></p>
@@ -165,19 +166,19 @@
             <option value="rect" data-i18n="method.rect">Rectangles (coupes droites à la scie)</option>
           </select>
         </label>
-        <label class="f"><span data-i18n="cuts.label">Coupes de chutes</span>
+        <label class="f" for="cutSel"><span class="f-xp"><span data-i18n="cuts.label">Coupes de chutes</span><button type="button" class="xp-btn" aria-controls="xpCuts" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span>
           <select id="cutSel">
             <option value="" data-i18n="cuts.none">Aucune</option>
             <option value="simple" data-i18n="cuts.simple">Simples (bord à bord)</option>
             <option value="detail" data-i18n="cuts.detail">Détaillées (autour des pièces)</option>
           </select>
         </label>
-        <p class="hint" data-i18n="cuts.hint">Traits droits pour récupérer les chutes à la scie, à la même distance des pièces que l’espace entre pièces.</p>
+        <p class="hint xp" id="xpCuts" hidden data-i18n="cuts.hint">Traits droits pour récupérer les chutes à la scie, à la même distance des pièces que l’espace entre pièces.</p>
         <div id="sawOrderWrap" hidden>
-          <label class="dlopt"><input type="checkbox" id="sawOrder"> <span data-i18n="saw.option">Ordre des coupes à la scie</span></label>
+          <label class="dlopt"><input type="checkbox" id="sawOrder"> <span data-i18n="saw.option">Ordre des coupes à la scie</span> <button type="button" class="xp-btn" aria-controls="xpSaw" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></label>
           <div id="sawBladeWrap" hidden>
             <div class="saw-fields">
-              <label class="f saw-blade"><span data-i18n="saw.kerf">Épaisseur de lame</span><input id="sawKerf" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label class="f saw-blade"><span data-i18n="saw.kerf">Épaisseur de lame</span><input data-len id="sawKerf" type="text" inputmode="decimal" min="0" step="any"></label>
               <label class="f"><span data-i18n="saw.first">Premières coupes</span><select id="sawFirst">
                 <option value="" data-i18n="saw.firstAuto">Au mieux</option>
                 <option value="along" data-i18n="saw.firstAlong">Dans la longueur (↑)</option>
@@ -186,21 +187,15 @@
             </div>
             <p class="warn" id="sawKerfWarn" hidden><span id="sawKerfWarnText"></span> <button type="button" class="linkbtn" id="btnGapFromKerf"></button></p>
           </div>
-          <p class="hint" data-i18n="saw.hint">Coupes numérotées sur le panneau, et leur liste dessous et dans le PDF : chaque coupe va d’un bord à l’autre du morceau, la cote se prend depuis son bord gauche ou haut.</p>
+          <p class="hint xp" id="xpSaw" hidden data-i18n="saw.hint">Coupes numérotées sur le panneau, et leur liste dessous et dans le PDF : chaque coupe va d’un bord à l’autre du morceau, la cote se prend depuis son bord gauche ou haut.</p>
         </div>
-        <label class="dlopt"><input type="checkbox" id="dlBoard"> <span data-i18n="dl.board">Inclure le contour du panneau dans les exports</span></label>
-        <label class="dlopt"><input type="checkbox" id="dlNumbers"> <span data-i18n="dl.numbers">Graver le numéro des pièces</span></label>
-        <label class="dlopt"><input type="checkbox" id="dlNames"> <span data-i18n="dl.names">Graver le nom des pièces (sous le numéro)</span></label>
-        <label class="dlopt"><input type="checkbox" id="dlPdfLayers"> <span data-i18n="dl.pdfLayers">Nom du calque sur chaque pièce dans le PDF</span></label>
-        <p class="hint" data-i18n="dl.numbersHint">Calque « Numéros » à part, en trait simple, dans la matière de chaque pièce ; le nom s’y grave en capitales sans accents. Règle ce calque en gravure dans ton logiciel de découpe.</p>
-
         <p class="hint" id="calcMsg"></p>
       </section>
 
       <section class="box" aria-labelledby="h-pieces">
-        <div class="phead"><h2 id="h-pieces"><span data-i18n="pieces.title">Pièces détectées</span> <span id="pcount"></span></h2><button class="btn sm" id="btnAll" type="button"></button></div>
+        <div class="phead"><h2 id="h-pieces"><span data-i18n="pieces.title">Pièces détectées</span> <span id="pcount"></span> <button type="button" class="xp-btn" aria-controls="xpPieces" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h2><button class="btn sm" id="btnAll" type="button"></button></div>
         <div class="popts">
-          <label class="f rotall" id="rotAllWrap"><span data-i18n="pieces.rotAll">Rotation de toutes les pièces</span><select id="rotAll"></select></label>
+          <label class="f rotall" id="rotAllWrap" for="rotAll"><span class="f-xp"><span data-i18n="pieces.rotAll">Rotation de toutes les pièces</span><button type="button" class="xp-btn" aria-controls="xpRotation" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span><select id="rotAll"></select></label>
           <label class="f" id="scaleAllWrap"><span data-i18n="pieces.scaleAll">Échelle de toutes les pièces</span><span class="pcw"><input type="number" id="scaleAll" inputmode="decimal" min="1" step="any"><span class="u">%</span></span></label>
           <label class="f" id="sortWrap"><span data-i18n="pieces.sort">Trier par</span><select id="sortSel"></select></label>
         </div>
@@ -210,25 +205,43 @@
           <button type="button" class="btn sm" id="btnNewKit" data-i18n="kit.new">+ Nouveau groupe</button>
         </div>
         <div class="types" id="types"></div>
-        <p class="hint" data-i18n="pieces.hint">Les trous et gravures restent attachés à leur pièce. Mets la quantité à 0 pour ignorer une pièce.</p>
-        <p class="hint" data-i18n="pieces.keepHint">Coche « Garder le sens » pour le fil du bois, un placage ou une gravure orientée : la pièce ne sera pas tournée d’un quart de tour.</p>
+        <p class="hint xp" id="xpPieces" hidden data-i18n="pieces.hint">Les trous et gravures restent attachés à leur pièce. Mets la quantité à 0 pour ignorer une pièce.</p>
+        <p class="hint xp" id="xpRotation" hidden data-i18n="pieces.keepHint">Coche « Garder le sens » pour le fil du bois, un placage ou une gravure orientée : la pièce ne sera pas tournée d’un quart de tour.</p>
       </section>
     </div>
 
+    <div class="result-col">
     <div class="result" id="result" aria-live="polite"></div>
+    <!-- options et boutons d'export : posés dans le plan sous les chiffres (result-view.js), cachés tant qu'il n'y a pas de plan -->
+    <div class="xbar" id="exportBar" hidden>
+      <div class="xbar-head"><h3 data-i18n="dl.title">Exporter</h3><button type="button" class="xp-btn" aria-controls="xpExport" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></div>
+      <div class="xopts">
+          <label class="dlopt"><input type="checkbox" id="dlBoard"> <span data-i18n="dl.board">Inclure le contour du panneau dans les exports</span></label>
+          <label class="dlopt"><input type="checkbox" id="dlNumbers"> <span data-i18n="dl.numbers">Graver le numéro des pièces</span></label>
+          <label class="dlopt"><input type="checkbox" id="dlNames"> <span data-i18n="dl.names">Graver le nom des pièces (sous le numéro)</span></label>
+          <label class="dlopt"><input type="checkbox" id="dlPdfLayers"> <span data-i18n="dl.pdfLayers">Nom du calque sur chaque pièce dans le PDF</span></label>
+      </div>
+      <div class="xp" id="xpExport" hidden>
+        <p class="hint" data-i18n="dl.numbersHint">Calque « Numéros » à part, en trait simple, dans la matière de chaque pièce ; le nom s’y grave en capitales sans accents. Règle ce calque en gravure dans ton logiciel de découpe.</p>
+        <p class="hint" id="exportNote"></p>
+      </div>
+      <div class="dl"><button type="button" class="btn" data-dl="pdfall" data-s="all" data-i18n="dl.pdfAll">Tout le plan en PDF</button><button type="button" class="btn" data-dl="dxfall" data-s="all" data-i18n="dl.dxfAll">Tout le plan en DXF</button><span class="hint" id="dlmsgall"></span></div>
+    </div>
+    </div>
   </div>
 
   <div class="mill-page" id="pageMill" role="tabpanel" aria-labelledby="tabMill" hidden>
     <section class="box mill-form" aria-labelledby="h-mill">
       <div class="phead"><h2 id="h-mill" data-i18n="mill.title">Paramètres de fraisage</h2><button type="button" class="help-btn" data-guide="mill">?</button></div>
+      <p class="ctx-line" id="millProject"><span id="millProjectText"></span> <button type="button" class="linkbtn" id="millProjectGo" data-i18n="ctx.change">Changer dans Imbrication</button></p>
       <div class="mill-grp">
         <h3 data-i18n="mill.tool">Fraise</h3>
         <div class="mill-types" id="millTypes" role="group" data-i18n-aria="mill.type" aria-label="Type"></div>
         <div class="mill-tool">
-          <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input type="number" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
+          <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input data-len type="text" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
           <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input type="number" id="millFlutes" inputmode="numeric" min="1" max="12" step="1"></label>
           <label class="f" id="millAngleField" hidden><span data-i18n="mill.angle">Angle de la pointe (°)</span><input type="number" id="millAngle" inputmode="decimal" min="1" max="179" step="any"></label>
-          <label class="f" id="millEngraveField" hidden><span data-i18n="mill.engraveDepth">Profondeur de gravure (mm)</span><input type="number" id="millEngraveDepth" inputmode="decimal" min="0" step="any"></label>
+          <label class="f" id="millEngraveField" hidden><span data-i18n="mill.engraveDepth">Profondeur de gravure (mm)</span><input data-len type="text" id="millEngraveDepth" inputmode="decimal" min="0" step="any"></label>
         </div>
       </div>
       <div class="mill-grp">
@@ -239,19 +252,19 @@
         <p class="mill-matinfo" id="millMatInfo" hidden></p>
       </div>
       <div class="mill-grp">
-        <h3 data-i18n="mill.machine">Machine et travail</h3>
+        <h3><span data-i18n="mill.machine">Machine et travail</span> <button type="button" class="xp-btn" aria-controls="millSpindleHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
         <div class="g4">
           <label class="f"><span data-i18n="mill.spindleMinYour">Vitesse mini de ta broche (tr/min)</span><input type="number" id="millSpindleMin" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
           <label class="f"><span data-i18n="mill.spindleMaxYour">Vitesse maxi de ta broche (tr/min)</span><input type="number" id="millSpindleMax" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
         </div>
-        <ul class="hint mill-spindle-help" id="millSpindleHint">
+        <ul class="hint mill-spindle-help xp" id="millSpindleHint" hidden>
           <li data-i18n="mill.spindleFrom"></li>
           <li data-i18n="mill.spindleEffect"></li>
           <li data-i18n="mill.spindleWhere"></li>
         </ul>
         <div class="g4">
           <label class="f"><span data-i18n="mill.feedMax">Avance max (mm/min)</span><input type="number" id="millFeedMax" inputmode="numeric" min="0" step="100"></label>
-          <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input type="number" id="millThickness" inputmode="decimal" min="0" step="any"></label>
+          <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-len type="text" id="millThickness" inputmode="decimal" min="0" step="any"></label>
         </div>
       </div>
     </section>
@@ -313,7 +326,7 @@
             <option value="engrave" data-i18n="nb.opEngrave">Gravure</option>
             <option value="engraveDark" data-i18n="lz.opDark">Gravure foncée</option>
           </select></label>
-          <label class="f" id="lzThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input type="number" id="lzThickness" inputmode="decimal" min="0" step="any" aria-describedby="lzThicknessHint"></label>
+          <label class="f" id="lzThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-len type="text" id="lzThickness" inputmode="decimal" min="0" step="any" aria-describedby="lzThicknessHint"></label>
         </div>
         <p class="hint" id="lzThicknessHint"></p>
         <div class="lz-mat-actions">
@@ -343,13 +356,13 @@
         <label class="f"><span data-i18n="nb.speedShort">Vitesse</span><span class="unit-pair"><input type="number" id="lzValSpeed" inputmode="decimal" min="0" step="any" required><select id="lzValSpeedUnit" aria-label="Unité de la vitesse" data-i18n-aria="nb.speedUnit"><option value="percent">%</option><option value="mmps">mm/s</option></select></span></label>
         <label class="f"><span data-i18n="nb.frequencyShort">Fréquence</span><input type="number" id="lzValFrequency" inputmode="decimal" min="0" step="any"></label>
         <label class="f"><span data-i18n="mill.passes">Nombre de passes</span><input type="number" id="lzValPasses" inputmode="numeric" min="1" step="1"></label>
-        <label class="f"><span data-i18n="lz.zOffset">Décalage Z</span><input type="number" id="lzValZ" inputmode="decimal" step="any"></label>
+        <label class="f"><span data-i18n="lz.zOffset">Décalage Z</span><input data-len type="text" id="lzValZ" inputmode="decimal" step="any"></label>
         <div class="lz-form-buttons"><button type="submit" class="btn" data-i18n="lz.save">Enregistrer</button><button type="button" class="btn sm" id="lzValCancel" data-i18n="nb.cancel">Annuler</button></div>
       </form>
       <div class="nb-from"><button type="button" class="btn" id="btnKeepLaser" data-i18n="nb.keep">＋ Garder dans le carnet</button><span class="hint" data-i18n="nb.keepHint">Tu pourras corriger les valeurs vraiment utilisées et ajouter une note.</span></div>
       <div class="lz-grid">
-        <h3 data-i18n="lz.grid">Grille de test</h3>
-        <p class="hint" data-i18n="lz.gridHint">16 carrés : 4 puissances × 4 vitesses autour du point de départ, une couleur par carré. Donne à chaque couleur la puissance et la vitesse écrites à côté, lance la grille sur une chute et garde le meilleur carré.</p>
+        <h3><span data-i18n="lz.grid">Grille de test</span> <button type="button" class="xp-btn" aria-controls="xpLzGrid" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
+        <p class="hint xp" id="xpLzGrid" hidden data-i18n="lz.gridHint">16 carrés : 4 puissances × 4 vitesses autour du point de départ, une couleur par carré. Donne à chaque couleur la puissance et la vitesse écrites à côté, lance la grille sur une chute et garde le meilleur carré.</p>
         <div class="dl"><button type="button" class="btn sm" data-grid="svg" data-i18n="dl.svg">SVG</button><button type="button" class="btn sm" data-grid="dxf" data-i18n="dl.dxf">DXF</button><span class="hint" id="lzGridMsg"></span></div>
       </div>
       <p class="hint" data-i18n="lz.prudent">Valeurs de départ à tester sur une chute. Ne laisse jamais un laser sans surveillance.</p>
@@ -400,7 +413,7 @@
         <div class="nb-grid">
           <label class="f"><span data-i18n="nb.machine">Machine</span><input type="text" id="nbMachine" maxlength="120"></label>
           <label class="f"><span data-i18n="nb.material">Matière</span><input type="text" id="nbMaterial" maxlength="120"></label>
-          <label class="f"><span data-i18n="nb.thickness">Épaisseur ({u})</span><input type="text" id="nbThickness" inputmode="decimal"></label>
+          <label class="f"><span data-i18n="nb.thickness">Épaisseur ({u})</span><input data-len type="text" id="nbThickness" inputmode="decimal"></label>
           <label class="f"><span data-i18n="nb.status">Résultat</span><select id="nbStatus">
             <option value="ok" data-i18n="nb.statusOk">✓ Validé</option>
             <option value="review" data-i18n="nb.statusReview">⚠ À revoir</option>
@@ -408,11 +421,11 @@
         </div>
         <div class="nb-grid" data-for="mill">
           <label class="f"><span data-i18n="mill.type">Type</span><select id="nbTool"></select></label>
-          <label class="f"><span data-i18n="mill.diameter">Diamètre ({u})</span><input type="text" id="nbDiameter" inputmode="decimal"></label>
+          <label class="f"><span data-i18n="mill.diameter">Diamètre ({u})</span><input data-len type="text" id="nbDiameter" inputmode="decimal"></label>
           <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input id="nbFlutes" type="number" inputmode="numeric" min="1" step="1"></label>
           <label class="f"><span data-i18n="nb.rpm">Rotation (tr/min)</span><input id="nbRpm" type="number" inputmode="numeric" min="0" step="100"></label>
           <label class="f"><span data-i18n="nb.feed">Avance ({u}/min)</span><input id="nbFeed" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="f"><span data-i18n="nb.depth">Passe ({u})</span><input type="text" id="nbDepth" inputmode="decimal"></label>
+          <label class="f"><span data-i18n="nb.depth">Passe ({u})</span><input data-len type="text" id="nbDepth" inputmode="decimal"></label>
           <label class="f"><span data-i18n="mill.passes">Nombre de passes</span><input id="nbMillPasses" type="number" inputmode="numeric" min="0" step="1"></label>
         </div>
         <div class="nb-grid" data-for="laser">
@@ -453,15 +466,15 @@
             ><span data-i18n="cost.currency">Monnaie</span
             ><select id="costCurrency"></select
           ></label>
-          <label class="f"
-            ><span data-i18n="cost.lastSheet">Dernier panneau</span
+          <label class="f" for="costLastSheet"
+            ><span class="f-xp"><span data-i18n="cost.lastSheet">Dernier panneau</span><button type="button" class="xp-btn" aria-controls="xpCostLast" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span
             ><select id="costLastSheet">
               <option value="full" data-i18n="cost.lastFull">Compté entier</option>
               <option value="used" data-i18n="cost.lastUsed">Seulement la partie utilisée</option>
             </select></label
           >
         </div>
-        <p class="hint" data-i18n="cost.lastHint">
+        <p class="hint xp" id="xpCostLast" hidden data-i18n="cost.lastHint">
           « Seulement la partie utilisée » : le rectangle occupé par les pièces sur le dernier panneau ; la chute
           retourne en stock et n’est pas comptée.
         </p>
@@ -491,12 +504,12 @@
               ></label
             >
           </div>
-          <label class="f"
-            ><span data-i18n="cost.prep">Temps de préparation (min)</span
+          <label class="f" for="costPrep"
+            ><span class="f-xp"><span data-i18n="cost.prep">Temps de préparation (min)</span><button type="button" class="xp-btn" aria-controls="costPrepHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span
             ><input type="number" id="costPrep" inputmode="numeric" min="0" step="1" aria-describedby="costPrepHint"
           /></label>
         </div>
-        <p class="hint" id="costPrepHint" data-i18n="cost.prepHint"></p>
+        <p class="hint xp" id="costPrepHint" hidden data-i18n="cost.prepHint"></p>
         <p class="hint" id="costTimeHint"></p>
       </div>
     </section>
@@ -508,8 +521,8 @@
 
   <div class="lib-page" id="pageMaterials" role="tabpanel" aria-labelledby="tabMaterials" hidden>
     <section class="box lib-listbox" aria-labelledby="h-lib">
-      <div class="phead"><h2 id="h-lib" data-i18n="lib.title">Bibliothèque de matières</h2><button type="button" class="help-btn" data-guide="materials">?</button></div>
-      <p class="hint" data-i18n="lib.hint">
+      <div class="phead"><h2 id="h-lib"><span data-i18n="lib.title">Bibliothèque de matières</span> <button type="button" class="xp-btn" aria-controls="xpLib" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h2><button type="button" class="help-btn" data-guide="materials">?</button></div>
+      <p class="hint xp" id="xpLib" hidden data-i18n="lib.hint">
         Tes panneaux habituels avec leur prix. La matière choisie pour le projet est la même dans Imbrication,
         Fraisage et Coût.
       </p>
@@ -537,15 +550,15 @@
           ></label>
           <label class="f"
             ><span data-i18n="nb.thickness">Épaisseur ({u})</span
-            ><input type="text" id="libThickness" inputmode="decimal"
+            ><input data-len type="text" id="libThickness" inputmode="decimal"
           /></label>
           <label class="f"
             ><span data-i18n="lib.length">Longueur du panneau ({u})</span
-            ><input type="text" id="libL" inputmode="decimal"
+            ><input data-len type="text" id="libL" inputmode="decimal"
           /></label>
           <label class="f"
             ><span data-i18n="lib.width">Largeur du panneau ({u})</span
-            ><input type="text" id="libW" inputmode="decimal"
+            ><input data-len type="text" id="libW" inputmode="decimal"
           /></label>
           <label class="f"
             ><span id="libPriceLabel" data-i18n="lib.price">Prix du panneau</span
@@ -583,7 +596,7 @@
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="prof-h">
     <header><h2 id="prof-h" data-i18n="prof.title">Mon profil</h2><button class="btn sm" id="btnCloseProf" type="button" data-i18n="set.close">Fermer</button></header>
     <div class="grp" id="profProjects">
-      <h3 data-i18n="prof.projects">Mes projets</h3>
+      <h3><span data-i18n="prof.projects">Mes projets</span> <button type="button" class="xp-btn" aria-controls="xpProj" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
       <div class="proj-tabs" role="tablist" data-i18n-aria="proj.listTitle">
         <button type="button" role="tab" id="projTabFolder" aria-controls="projFolderPane" aria-selected="false" tabindex="-1"><span id="projFolderLbl" data-i18n="proj.folder">Mon dossier</span></button>
         <button type="button" role="tab" id="projTabBrowser" aria-controls="projBrowserPane" aria-selected="true" data-i18n="proj.browser">Ce navigateur</button>
@@ -595,7 +608,7 @@
       </div>
       <div id="projBrowserPane" role="tabpanel" aria-labelledby="projTabBrowser">
         <div class="proj-list" id="projList"></div>
-        <p class="hint" data-i18n="proj.hint">Gardés dans ce navigateur, sur cet appareil. Pour passer à un autre ordinateur : Exporter le fichier, puis Importer un fichier.</p>
+        <p class="hint xp" id="xpProj" hidden data-i18n="proj.hint">Gardés dans ce navigateur, sur cet appareil. Pour passer à un autre ordinateur : Exporter le fichier, puis Importer un fichier.</p>
       </div>
       <p class="hint" id="projListMsg" aria-live="polite"></p>
     </div>
@@ -605,8 +618,8 @@
       <p class="hint" id="profMatMsg" aria-live="polite"></p>
     </div>
     <div class="grp" id="profileGrp">
-      <h3 data-i18n="prof.backup">Sauvegarde du profil</h3>
-      <p class="hint" data-i18n="prof.hint">Tout ce que tu as rangé dans Nestor, en un seul fichier : projets, matières, carnet, réglages laser, fraisage, coût et affichage.</p>
+      <h3><span data-i18n="prof.backup">Sauvegarde du profil</span> <button type="button" class="xp-btn" aria-controls="xpProf" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
+      <p class="hint xp" id="xpProf" hidden data-i18n="prof.hint">Tout ce que tu as rangé dans Nestor, en un seul fichier : projets, matières, carnet, réglages laser, fraisage, coût et affichage.</p>
       <div class="prof-where" id="profWhereRow" hidden><span id="profWhere"></span> <button class="btn sm" id="profPick" type="button"></button></div>
       <p class="prof-nofolder" id="profNoFolder" data-i18n="prof.noFolder" hidden>Ce navigateur ne laisse pas choisir de dossier : le profil va dans Téléchargements, sans sauvegarde automatique. Chrome et Edge sur ordinateur le permettent ; dans Safari, Réglages › Général › Emplacement des téléchargements › « Demander pour chaque téléchargement ».</p>
       <div class="row"><button class="btn primary" id="profSave" type="button" data-i18n="prof.save">Enregistrer mon profil</button><button class="btn" id="profLoad" type="button" data-i18n="prof.load">Charger un profil</button><input type="file" id="profFile" accept=".nestorprofil,application/json" hidden></div>

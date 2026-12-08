@@ -14,7 +14,8 @@ import { session } from "../session.js";
 import { toolIcon } from "./tool-icons.js";
 import { formatValue, valueBox } from "./value-box.js";
 import { findItem, onProjectMaterialChange, projectMaterialId, setProjectMaterial } from "../library/library-store.js";
-import { libraryItem, libraryItems } from "./materials-tab.js";
+import { itemLabel, libraryItem, libraryItems, onLibraryChange } from "./materials-tab.js";
+import { selectTab } from "./tabs.js";
 import { renderCost } from "./cost-tab.js";
 import { parseNumber } from "../util/numbers.js";
 
@@ -120,7 +121,16 @@ function materialInfo(material) {
 }
 
 /* Met la page à jour d'après les réglages en cours (sans toucher aux champs que l'on est en train de taper). */
+/* Rappel en tête de l'onglet : la matière du projet (choisie dans Imbrication), d'où viennent matière et épaisseur. */
+function renderProjectLine() {
+  const item = libraryItem(projectMaterialId());
+  byId("millProjectText").textContent = translate("ctx.project", {
+    m: item ? itemLabel(item) : translate("ctx.none")
+  });
+}
+
 function renderState() {
+  renderProjectLine();
   byId("millTypes")
     .querySelectorAll("[data-tool]")
     .forEach(function (button) {
@@ -246,6 +256,7 @@ function changed() {
   saveMillingInput(input);
   renderState();
   syncProjectMaterial();
+  renderProjectLine();
   renderCost();
   // l'onglet Imbrication s'en sert : écart d'après la fraise et temps de découpe estimé
   renderToolGap();
@@ -350,7 +361,17 @@ export function bindMillingTab() {
     preciseOpen = !preciseOpen;
     renderState();
   });
-  onProjectMaterialChange("milling", applyProjectMaterial);
+  onProjectMaterialChange("milling", function () {
+    applyProjectMaterial();
+    renderProjectLine();
+  });
+  onLibraryChange(renderProjectLine);
+  byId("millProjectGo").addEventListener("click", function () {
+    selectTab(byId("tabNest"), false);
+    const select = byId("nestMaterial");
+    select.scrollIntoView({ block: "center", behavior: "smooth" });
+    select.focus({ preventScroll: true });
+  });
   // une matière précise choisie lors d'une visite précédente : la liste s'ouvre pour la montrer
   preciseOpen = !!input.material;
 }

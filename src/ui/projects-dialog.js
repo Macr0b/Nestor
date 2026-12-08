@@ -7,6 +7,7 @@
    « Enregistrer » écrit dans l'endroit affiché. */
 
 import { exportOptions } from "../export/export-options.js";
+import { resetHistory } from "./undo.js";
 import { fileSlug, saveFile } from "../export/export-files.js";
 import { languageLocale, translate } from "../i18n/i18n.js";
 import { projectMaterialId, setProjectMaterial } from "../library/library-store.js";
@@ -113,6 +114,8 @@ function applySnapshot(snapshot, id, folderFile) {
   schedulePreferencesSave();
   renderAll();
   restoreFileSizes();
+  // projet ouvert : on ne revient pas, avec Annuler, à celui d'avant
+  resetHistory();
   savedJson = JSON.stringify(currentSnapshot());
 }
 

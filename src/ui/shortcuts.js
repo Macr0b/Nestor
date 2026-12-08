@@ -9,12 +9,14 @@ import { renderResult } from "./result-view.js";
 import { isTyping, shortcutFor, SHORTCUTS } from "./shortcut-keys.js";
 import { allTabs, selectTab } from "./tabs.js";
 import { closeModal, openModal } from "./modal.js";
+import { redo, undo } from "./undo.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 
 function keyLabel(key) {
   if (key === "Mod") return isMac ? "⌘" : "Ctrl";
   if (key === "Alt") return isMac ? "⌥" : "Alt";
+  if (key === "Shift") return isMac ? "⇧" : "Shift";
   if (key === "Enter") return translate("sc.keyEnter");
   if (key === "Esc") return translate("sc.keyEsc");
   return key;
@@ -78,12 +80,19 @@ function run(shortcut) {
       return;
     case "pdf": {
       selectTab(byId("tabNest"), false);
-      const button = document.querySelector('[data-dl="pdfall"]');
+      const button = document.querySelector('#result [data-dl="pdfall"]');
       if (button && session.lastResult) button.click();
       return;
     }
     case "help":
       openShortcutsHelp();
+      return;
+    // annuler / rétablir : les modifications de l'onglet Imbrication, quand il est affiché
+    case "undo":
+      if (!byId("pageNest").hidden) undo();
+      return;
+    case "redo":
+      if (!byId("pageNest").hidden) redo();
       return;
   }
 }

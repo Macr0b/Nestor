@@ -247,12 +247,25 @@ export function renderToolGap() {
     button = byId("btnGapFromTool"),
     extra = showLength(GAP_EXTRA_MM, { digits: 2 });
   button.closest("p").hidden = !tool;
-  if (!tool) return;
+  if (!tool) return markToolMinimum();
   byId("toolIntro").textContent = translate("panel.toolIntro", { d: showLength(tool.diameter, { digits: 2 }) });
   button.textContent = translate("panel.gapMin", { g: showLength(tool.gap, { digits: 2 }) });
   byId("gapFromToolHow").textContent = translate("panel.gapMinHow", { m: extra });
   byId("btnMarginFromTool").textContent = translate("panel.marginMin", { g: showLength(tool.margin, { digits: 2 }) });
   byId("marginFromToolHow").textContent = translate("panel.marginMinHow", { m: extra });
+  markToolMinimum();
+}
+
+/* Espace ou marge sous le minimum de la fraise : bord orange sur le champ (la raison est écrite juste dessous). */
+function markToolMinimum() {
+  var tool = toolGap();
+  [
+    ["sG", state.sheet.gap, tool && tool.gap],
+    ["sM", state.sheet.margin, tool && tool.margin]
+  ].forEach(function (f) {
+    var under = !!f[2] && parseNumber(f[1], 0) < f[2] - 1e-6;
+    byId(f[0]).classList.toggle("under-min", under);
+  });
 }
 
 /* Épaisseur de lame : champ (vide = espace entre pièces), et alerte si l'espace est plus fin que la lame. */
@@ -290,6 +303,7 @@ export function renderSheetInputs() {
   renderToolGap();
   setLengthField(byId("sG"), state.sheet.gap);
   setLengthField(byId("sM"), state.sheet.margin);
+  markToolMinimum();
   renderLockedFields();
   byId("projName").value = state.name || "";
   byId("sMode").value = state.sheet.mode === "rect" ? "rect" : "nest";
@@ -412,6 +426,7 @@ export function bindPanelsEditor() {
       var length = readLengthField(e.target);
       if (Number.isNaN(length)) return;
       state.sheet[a[1]] = length;
+      markToolMinimum();
       renderSawBlade();
       schedulePreferencesSave();
       scheduleCalculation();
@@ -429,6 +444,7 @@ export function bindPanelsEditor() {
   byId("btnGapFromKerf").addEventListener("click", function () {
     state.sheet.gap = sawKerf();
     setLengthField(byId("sG"), state.sheet.gap);
+    markToolMinimum();
     renderSawBlade();
     schedulePreferencesSave();
     scheduleCalculation();
@@ -453,6 +469,7 @@ export function bindPanelsEditor() {
     if (!tool) return;
     state.sheet.margin = Math.round(tool.margin * 1000) / 1000;
     setLengthField(byId("sM"), state.sheet.margin);
+    markToolMinimum();
     schedulePreferencesSave();
     scheduleCalculation();
   });
@@ -461,6 +478,7 @@ export function bindPanelsEditor() {
     if (!tool) return;
     state.sheet.gap = Math.round(tool.gap * 1000) / 1000;
     setLengthField(byId("sG"), state.sheet.gap);
+    markToolMinimum();
     renderSawBlade();
     schedulePreferencesSave();
     scheduleCalculation();

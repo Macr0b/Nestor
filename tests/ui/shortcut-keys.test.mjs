@@ -18,9 +18,24 @@ test("Ctrl et ⌘ : mêmes raccourcis, même pendant la saisie", () => {
     }
 });
 
-test("copier, coller, annuler restent ceux du navigateur", () => {
-  for (const k of ["c", "v", "x", "z", "a", "f"]) assert.equal(shortcutFor(key(k, { ctrlKey: true }), false), null);
+test("copier, coller restent ceux du navigateur ; annuler aussi pendant la saisie", () => {
+  for (const k of ["c", "v", "x", "a", "f"]) assert.equal(shortcutFor(key(k, { ctrlKey: true }), false), null);
   assert.equal(shortcutFor(key("s", { ctrlKey: true, shiftKey: true }), false), null);
+  // dans un champ : la saisie du champ s'annule, comme d'habitude
+  for (const mods of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, shiftKey: true }])
+    assert.equal(shortcutFor(key("z", mods), true), null);
+  assert.equal(shortcutFor(key("y", { ctrlKey: true }), true), null);
+});
+
+test("annuler / rétablir hors des champs : ⌘Z, ⇧⌘Z, Ctrl+Z, Ctrl+Y (majuscule comprise)", () => {
+  assert.deepEqual(shortcutFor(key("z", { ctrlKey: true }), false), { action: "undo" });
+  assert.deepEqual(shortcutFor(key("z", { metaKey: true }), false), { action: "undo" });
+  assert.deepEqual(shortcutFor(key("Z", { metaKey: true, shiftKey: true }), false), { action: "redo" });
+  assert.deepEqual(shortcutFor(key("z", { ctrlKey: true, shiftKey: true }), false), { action: "redo" });
+  assert.deepEqual(shortcutFor(key("y", { ctrlKey: true }), false), { action: "redo" });
+  // Alt changé ou Ctrl+Maj+Y : rien
+  assert.equal(shortcutFor(key("z", { ctrlKey: true, altKey: true }), false), null);
+  assert.equal(shortcutFor(key("y", { ctrlKey: true, shiftKey: true }), false), null);
 });
 
 test("Alt + chiffre : onglet, d'après la touche et non le signe écrit (Mac)", () => {

@@ -10,6 +10,8 @@ export const SHORTCUTS = [
   { action: "open", keys: ["Mod", "O"] },
   { action: "import", keys: ["Mod", "I"] },
   { action: "pdf", keys: ["Mod", "P"] },
+  { action: "undo", keys: ["Mod", "Z"] },
+  { action: "redo", keys: ["Mod", "Shift", "Z"] },
   { action: "help", keys: ["?"] },
   { action: "close", keys: ["Esc"] }
 ];
@@ -17,6 +19,12 @@ export const SHORTCUTS = [
 /* Action d'une touche : { action, tab? } ou null. typing : la touche part d'un champ de saisie. */
 export function shortcutFor(event, typing) {
   const mod = event.ctrlKey || event.metaKey;
+  // annuler / rétablir : dans un champ de saisie, c'est la saisie du champ qui s'annule (comportement normal)
+  if (mod && !event.altKey && !typing) {
+    const key = (event.key || "").toLowerCase();
+    if (key === "z") return { action: event.shiftKey ? "redo" : "undo" };
+    if (key === "y" && !event.shiftKey) return { action: "redo" };
+  }
   if (mod && !event.altKey && !event.shiftKey) {
     if (event.key === "Enter") return { action: "calculate" };
     const letter = (event.key || "").toLowerCase();

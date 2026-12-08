@@ -756,13 +756,13 @@ describe("Interface", { skip }, () => {
       await page.click(`.pnl[data-i="0"] [data-o=${o}]`);
       await idle(page);
       counts[o] = await page.locator(".sheet").count();
-      // aucune superposition : la matière utilisée par panneau ne peut pas dépasser 100 %
-      const used = await page.$$eval(".sheet h3 small", (v) =>
+      // aucune superposition : la chute de chaque panneau ne peut pas être négative
+      const waste = await page.$$eval(".sheet h3 small", (v) =>
         v.map((x) => parseFloat(x.innerText.split(":").pop().replace(",", ".")))
       );
       assert.ok(
-        used.every((u) => u <= 100),
-        `${o} : ${used}`
+        waste.every((u) => u >= 0 && u <= 100),
+        `${o} : ${waste}`
       );
     }
     for (const o in counts)
@@ -801,7 +801,8 @@ describe("Interface", { skip }, () => {
       () => document.querySelector("#cutSel").closest("section") === document.querySelector("#sMode").closest("section")
     );
     assert.ok(sameBox, "options sous « Méthode »");
-    assert.equal(await page.locator("#result #dlBoard").count(), 0, "plus d'option au-dessus des panneaux");
+    // les options d'export sont dans la barre « Exporter », sous les chiffres du plan (plus sous « Méthode »)
+    assert.equal(await page.locator("#result .summary ~ #exportBar #dlBoard").count(), 1, "barre « Exporter »");
     assert.equal(await page.locator(".svg-cut").count(), 0, "aucun trait par défaut");
     await page.selectOption("#cutSel", "simple");
     assert.ok((await page.locator(".svg-cut").count()) > 0, "traits dessinés");
@@ -2012,7 +2013,7 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     // « ? » : aide ; Échap la ferme
     await page.keyboard.type("?");
     assert.equal(await page.isVisible("#shortcuts"), true);
-    assert.equal(await page.locator("#scTable tr").count(), 8);
+    assert.equal(await page.locator("#scTable tr").count(), 10);
     await page.keyboard.press("Escape");
     assert.equal(await page.isVisible("#shortcuts"), false);
     // pendant la saisie, « ? » s'écrit dans le champ
@@ -2326,15 +2327,15 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
       "Machines",
       "Projet"
     ]);
-    assert.equal(await page.locator(".guide-item").count(), 17);
+    assert.equal(await page.locator(".guide-item").count(), 18);
     assert.equal(await page.textContent("#guideTopicTitle"), "Premier plan en 2 minutes");
     assert.equal(await page.locator(".guide-steps li").count(), 4);
     // « Suivant » passe à la fiche d'après
-    assert.match(await page.textContent(".guide-kicker"), /1 \/ 17/);
+    assert.match(await page.textContent(".guide-kicker"), /1 \/ 18/);
     assert.equal(await page.locator('[data-pager="prev"]').count(), 0);
     await page.click('[data-pager="next"]');
     assert.equal(await page.textContent("#guideTopicTitle"), "Tes données");
-    assert.match(await page.textContent(".guide-kicker"), /2 \/ 17/);
+    assert.match(await page.textContent(".guide-kicker"), /2 \/ 18/);
     assert.equal(await page.getAttribute('[data-pager="prev"]', "aria-label"), "Précédent : Premier plan en 2 minutes");
     assert.equal(await page.getAttribute('[data-pager="next"]', "aria-label"), "Suivant : Importer des pièces");
     // flèches du clavier : fiche suivante / précédente, mais pas pendant la saisie dans la recherche
@@ -2370,7 +2371,7 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     assert.equal(await page.locator(".guide-item").count(), 0);
     assert.match(await page.textContent("#guideNav"), /Aucune fiche ne parle de « zzz »/);
     await page.fill("#guideSearch", "");
-    assert.equal(await page.locator(".guide-item").count(), 17);
+    assert.equal(await page.locator(".guide-item").count(), 18);
     // Échap ferme et rend le focus au bouton Guide
     await page.keyboard.press("Escape");
     assert.equal(await page.isVisible("#guide"), false);

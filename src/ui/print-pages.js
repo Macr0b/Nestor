@@ -325,9 +325,9 @@ function sheetPages(sheet, index, count) {
       unitLabel() +
       (materialLabel() ? " · " + materialLabel() : "") +
       " · " +
-      translate("sheet.meta", {
+      translate("sheet.metaWaste", {
         n: sheet.parts.length,
-        u: formatNumber(Math.round((1000 * sheet.area) / (sheet.L * sheet.W)) / 10)
+        u: formatNumber(Math.round(1000 * (1 - sheet.area / (sheet.L * sheet.W))) / 10)
       });
   // page couchée quand le panneau est plus large que haut
   var page = newPage(sheet.L > sheet.W),

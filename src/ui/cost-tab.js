@@ -19,7 +19,15 @@ import { state } from "../project/state.js";
 import { session } from "../session.js";
 import { byId, escapeHtml } from "../util/dom.js";
 import { isImperial, MM_PER_INCH } from "../util/units.js";
-import { fillMaterialSelect, formatMoney, libraryItem, onLibraryChange, setLibraryCurrency } from "./materials-tab.js";
+import {
+  editLibraryItem,
+  fillMaterialSelect,
+  formatMoney,
+  libraryItem,
+  onLibraryChange,
+  setLibraryCurrency
+} from "./materials-tab.js";
+import { selectTab } from "./tabs.js";
 import { showLength } from "./lengths.js";
 import { isOffcutPanel } from "../project/material-panels.js";
 
@@ -299,7 +307,13 @@ export function renderCost(onlyResult) {
     })
     .join("");
   byId("costResult").innerHTML =
-    (cost.missingPrice ? '<p class="ct-warn">' + escapeHtml(translate("cost.missingPrice")) + "</p>" : "") +
+    (cost.missingPrice
+      ? '<p class="ct-warn">' +
+        escapeHtml(translate("cost.missingPrice")) +
+        ' <button type="button" class="linkbtn ct-goprice" data-goto-price>' +
+        escapeHtml(translate("cost.enterPrice")) +
+        "</button></p>"
+      : "") +
     '<div class="ct-tot">' +
     stat(
       translate("cost.materialCost"),
@@ -435,6 +449,22 @@ export function bindCostTab() {
       saveSettings();
       renderCost();
     });
+  // « Saisir le prix » : le premier prix vide du panneau, ou la fiche de la matière si son prix manque
+  byId("costResult").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-goto-price]")) return;
+    const empty = Array.from(byId("costPanels").querySelectorAll("input[data-size]")).find(function (field) {
+      return field.value.trim() === "" && !field.placeholder;
+    });
+    if (empty) {
+      empty.scrollIntoView({ block: "center", behavior: "smooth" });
+      empty.focus({ preventScroll: true });
+      return;
+    }
+    const item = libraryItem(byId("costMaterial").value);
+    if (!item) return;
+    selectTab(byId("tabMaterials"), false);
+    editLibraryItem(item.id);
+  });
   byId("costPanels").addEventListener("input", function (e) {
     const key = e.target.dataset.size;
     if (!key) return;

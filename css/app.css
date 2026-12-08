@@ -170,7 +170,8 @@ select {
   padding: 8px 9px;
   font-size: 16px;
 }
-input[type="number"] {
+input[type="number"],
+input[data-len] {
   font-family: var(--f-mono);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -307,9 +308,12 @@ button:focus-visible,
 }
 .trow {
   display: grid;
-  grid-template-columns: 28px 52px minmax(0, 1fr);
-  gap: 4px 10px;
+  /* ligne 1 : case, vignette, nom, quantité ; les lignes suivantes prennent toute la largeur */
+  grid-template-columns: 24px 40px minmax(0, 1fr);
+  gap: 6px 8px;
   padding-block: 10px;
+  /* marge fixe : la barre de survol ou de pièce non placée ne fait pas bouger la ligne */
+  padding-inline: 6px;
   border-top: 1px solid var(--line);
   align-items: center;
 }
@@ -318,7 +322,6 @@ button:focus-visible,
   padding-top: 0;
 }
 .pick {
-  grid-row: span 2;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -343,9 +346,8 @@ button:focus-visible,
   flex-wrap: wrap;
 }
 .thumb {
-  grid-row: span 2;
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--bg);
@@ -354,8 +356,8 @@ button:focus-visible,
   position: relative;
 }
 .thumb svg {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
 }
 .thumb .n {
   position: absolute;
@@ -400,7 +402,21 @@ button:focus-visible,
   color: var(--muted);
 }
 .qty input {
-  width: 64px;
+  width: 58px;
+}
+/* mode de quantité, kit et rotation côte à côte sur toute la largeur */
+.tline.opts > .fp,
+.tline.opts > .kitsel,
+.tline.opts > .rot {
+  flex: 1 1 0;
+}
+.tline.opts select {
+  width: 100%;
+  font-size: 13px;
+  padding-inline: 8px 4px;
+}
+.tline.opts .fp-fill {
+  flex: 1 1 100%;
 }
 .rot {
   display: flex;
@@ -654,9 +670,12 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 .tline.size .x {
   color: var(--muted);
 }
+.trow .opts,
 .trow .size,
-.trow .lay {
-  grid-column: 3;
+.trow .lay,
+.trow .unfit,
+.trow .fillinfo {
+  grid-column: 1 / -1;
 }
 .laytag {
   font-size: 12px;
@@ -832,6 +851,18 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   gap: 16px;
   min-width: 0;
 }
+/* grand écran : le plan reste à côté pendant qu'on descend dans les réglages et la liste des pièces ; s'il est plus
+   haut que l'écran, il défile dans sa colonne */
+@media screen and (min-width: 900px) {
+  .cols > .result-col {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding-inline-end: 4px;
+    scrollbar-gutter: stable;
+  }
+}
 .result.busy {
   opacity: 0.5;
   pointer-events: none;
@@ -919,6 +950,28 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 }
 .svg-piece.alt {
   fill: var(--wood-2);
+}
+/* pièce cliquable sur le plan ; survol d'une ligne ou d'une pièce : tous ses exemplaires ressortent */
+#result .svg-piece[data-part] {
+  cursor: pointer;
+}
+/* numéros et traits ouverts posés sur la pièce : la souris passe au travers, vers la pièce */
+#result .svg-num,
+#result .svg-open {
+  pointer-events: none;
+}
+#result .svg-piece.part-hl {
+  fill: color-mix(in srgb, var(--wood) 55%, #ffb830);
+  stroke: var(--wood-edge);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, #ffb830 80%, transparent));
+}
+/* sans changer les marges : la ligne ne bouge pas sous la souris */
+.trow.part-hl {
+  background: color-mix(in srgb, var(--wood) 22%, transparent);
+  box-shadow: inset 3px 0 0 var(--wood-edge);
+}
+[dir="rtl"] .trow.part-hl {
+  box-shadow: inset -3px 0 0 var(--wood-edge);
 }
 .svg-open {
   fill: none;
@@ -1046,11 +1099,6 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   content: none;
 }
 
-/* plan entier en PDF : sous le dernier panneau */
-.dl-all {
-  margin-top: 4px;
-}
-
 /* boutons à bascule (Carnet, Saisir à la main…) */
 .chips {
   display: flex;
@@ -1105,8 +1153,14 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   font-size: 14px;
   min-height: 40px;
 }
-.manual-form [type="submit"] {
+.manual-form .m-add {
   grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.manual-form .m-add [type="submit"] {
+  flex: 1;
 }
 
 /* liste des coupes à la scie, sous le plan */
@@ -1149,14 +1203,12 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 .trow.unplaced {
   box-shadow: inset 3px 0 0 var(--danger);
   background: color-mix(in srgb, var(--danger) 7%, transparent);
-  padding-inline: 6px;
 }
 .trow.unplaced .thumb .n {
   background: var(--danger);
   color: var(--bg);
 }
 .trow .unfit {
-  grid-column: 3;
   margin: 2px 0 0;
   font-size: 13px;
   line-height: 1.4;
@@ -1245,7 +1297,6 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 }
 /* pièce qui remplit un panneau : choix à côté de la quantité, nombre posé sous la ligne */
 .trow .fillinfo {
-  grid-column: 3;
   margin: 2px 0 0;
   font-size: 13px;
   color: var(--accent);
@@ -1345,4 +1396,83 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 }
 #profAllow {
   margin: 0 0 8px;
+}
+
+/* colonne du plan : le plan, puis la barre d'export tant qu'elle n'est pas posée dans le plan */
+.result-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+/* barre « Exporter » : options d'export et plan entier, sous les chiffres du plan */
+.xbar {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.xbar-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xbar-head h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.xopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.xopts .dlopt {
+  margin: 0;
+}
+.xbar .xp .hint {
+  margin: 0 0 4px;
+}
+.xbar .dl {
+  margin: 0;
+}
+/* petit « ? » qui ouvre une explication sur place */
+.xp-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin-inline-start: 6px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 11px/1 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: middle;
+  cursor: pointer;
+  flex: none;
+}
+.xp-btn:hover,
+.xp-btn[aria-expanded="true"] {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.f-xp {
+  display: flex;
+  align-items: center;
+}
+/* espace ou marge sous le minimum de la fraise */
+input.under-min {
+  border-color: var(--warn, #c97a1e);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn, #c97a1e) 25%, transparent);
 }

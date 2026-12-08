@@ -15,6 +15,7 @@ import { lengthUnits, setLengthUnits } from "../util/units.js";
 import { closeModal, openModal } from "./modal.js";
 import { setStatsEnabled, statsEnabled } from "../stats/export-stats.js";
 import { renderExportTotal } from "./export-total.js";
+import { refreshExplanations } from "./explain.js";
 
 function openSettings() {
   openModal("settings", byId("btnCloseSet"), byId("btnSettings"));
@@ -34,6 +35,7 @@ function refreshAll() {
   refreshCostTab();
   refreshInstallButton();
   renderExportTotal();
+  refreshExplanations();
 }
 
 function showUnitsChoice() {

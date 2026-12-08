@@ -5,7 +5,7 @@
 
 export const GUIDE_CATEGORIES = [
   { id: "start", topics: ["start", "privacy"] },
-  { id: "nest", topics: ["import", "panels", "rotation", "lock", "kit", "saw", "export"] },
+  { id: "nest", topics: ["import", "panels", "rotation", "lock", "kit", "saw", "export", "quick"] },
   { id: "machines", topics: ["mill", "laser", "notebook"] },
   { id: "project", topics: ["materials", "cost", "projects", "folder", "profile"] }
 ];
@@ -20,7 +20,8 @@ export const GUIDE_TOPICS = {
   kit: { steps: 4, icon: "box", show: { tab: "tabNest", targets: ["#kitBox", '[data-k="kit"]'] } },
   lock: { steps: 4, icon: "lock", show: { tab: "tabNest", targets: ['[data-lock="0"]', "#result"] } },
   saw: { steps: 4, icon: "saw", show: { tab: "tabNest", targets: ["#sMode"] } },
-  export: { steps: 4, icon: "download", show: { tab: "tabNest", targets: [".dl", "#result"] } },
+  export: { steps: 4, icon: "download", show: { tab: "tabNest", targets: ["#exportBar", ".dl", "#result"] } },
+  quick: { steps: 4, icon: "keys", show: { tab: "tabNest", targets: ["#types"] } },
   mill: { steps: 4, icon: "mill", show: { tab: "tabMill", targets: ["#millTypes"] } },
   laser: { steps: 4, icon: "laser", show: { tab: "tabLaser", targets: ["#lzMachine"] } },
   notebook: { steps: 4, icon: "book", show: { tab: "tabNotebook", targets: ["#nbSearch"] } },

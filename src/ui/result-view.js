@@ -24,6 +24,8 @@ import { renderSheetSvg } from "./sheet-drawing.js";
 import { buildPlanPdf } from "./print-pages.js";
 import { markUnplacedParts, showPartRow, unplacedByPart } from "./unplaced-marks.js";
 import { byId, escapeHtml } from "../util/dom.js";
+import { refreshPartHover } from "./part-hover.js";
+import { explainButton, refreshExplanations } from "./explain.js";
 
 let currentJob = 0;
 
@@ -149,10 +151,28 @@ function cutTimeStat(contourLength) {
     escapeHtml(time.value) +
     '</div><div class="k">' +
     escapeHtml(translate("res.timeLabel")) +
+    explainButton("xpTime") +
     '</div><div class="bd">' +
     escapeHtml(time.detail) +
     "</div></div>"
   );
+}
+
+/* La barre « Exporter » est un morceau fixe de la page (ses cases gardent leurs réglages) : avant de redessiner le
+   plan, elle revient à sa place d'attente sous le plan, cachée ; après, elle se pose sous les chiffres s'il y a un
+   plan (le plan entier : un seul PDF, résumé puis un panneau par page, ou un DXF par panneau d'un coup). */
+function parkExportBar() {
+  var bar = byId("exportBar");
+  bar.hidden = true;
+  byId("result").after(bar);
+}
+
+function placeExportBar() {
+  var slot = byId("result").querySelector('[data-slot="export"]');
+  if (!slot) return;
+  var bar = byId("exportBar");
+  slot.replaceWith(bar);
+  bar.hidden = false;
 }
 
 export function drawResult(res) {
@@ -187,9 +207,11 @@ export function drawResult(res) {
       "</div></div>" +
       cutTimeStat(contourLength) +
       "</div>" +
-      '<p class="hint">' +
+      '<p class="hint xp" id="xpTime" hidden>' +
       escapeHtml(translate("res.timeNote")) +
-      "</p>"
+      "</p>" +
+      // place de la barre « Exporter » (options et plan entier), juste sous les chiffres
+      (n ? '<div data-slot="export"></div>' : "")
   );
   // pièces citées dans le message rouge : chacune est un lien vers sa ligne dans la liste des pièces
   function partLinks(why) {
@@ -226,9 +248,10 @@ export function drawResult(res) {
         (rowName ? rowName + " · " : "") +
         panelSizeLabel(s) +
         " · " +
-        translate("sheet.meta", {
+        // même mesure que la case du haut : la chute (la part du panneau qui n'est pas dans une pièce)
+        translate("sheet.metaWaste", {
           n: s.parts.length,
-          u: formatNumber(Math.round((1000 * s.area) / (s.L * s.W)) / 10)
+          u: formatNumber(Math.round(1000 * (1 - s.area / (s.L * s.W))) / 10)
         }) +
         (fr && fr.w >= 50 && fr.h >= 50
           ? " · " + translate("sheet.free", { w: showLength(Math.floor(fr.w)), h: showLength(Math.floor(fr.h)) })
@@ -263,25 +286,20 @@ export function drawResult(res) {
         '"></span></div></article>'
     );
   });
-  // le plan entier : un seul PDF (résumé puis un panneau par page), ou un DXF par panneau d'un coup
-  if (n)
-    h.push(
-      '<div class="dl dl-all"><button type="button" class="btn" data-dl="pdfall" data-s="all">' +
-        escapeHtml(translate("dl.pdfAll")) +
-        '</button><button type="button" class="btn" data-dl="dxfall" data-s="all">' +
-        escapeHtml(translate("dl.dxfAll")) +
-        '</button><span class="hint" id="dlmsgall"></span></div>'
-    );
   if (!n && !res.unplaced.length)
     h.push(
       res.noPanel
         ? '<div class="alert">' + escapeHtml(translate("res.noPanel")) + "</div>"
         : '<p class="hint">' + escapeHtml(translate("res.empty")) + "</p>"
     );
-  // les fichiers suivent les unités choisies : en pouces si l'appli est en pouces
-  if (n) h.push('<p class="hint">' + escapeHtml(translate(isImperial() ? "res.noteInch" : "res.note")) + "</p>");
+  // les fichiers suivent les unités choisies : en pouces si l'appli est en pouces (explication de la barre d'export)
+  byId("exportNote").textContent = translate(isImperial() ? "res.noteInch" : "res.note");
+  parkExportBar();
   byId("result").innerHTML = h.join("");
+  placeExportBar();
+  refreshExplanations();
   markUnplacedParts();
+  refreshPartHover();
   if (focusLockAfterDraw != null) {
     var lockBtn = document.querySelector('[data-lock="' + Math.max(0, focusLockAfterDraw) + '"]');
     focusLockAfterDraw = null;

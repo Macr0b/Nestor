@@ -130,6 +130,8 @@ export function bindFoldBlocks() {
       toggle(box, e.altKey);
     });
     title.addEventListener("click", function (e) {
+      // un bouton posé dans le titre (le « ? » d'une explication) garde son propre rôle
+      if (e.target.closest("button")) return;
       toggle(box, e.altKey);
     });
   });

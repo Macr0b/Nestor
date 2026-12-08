@@ -178,6 +178,9 @@ export function renderSheetSvg(resultSheet) {
       '<path class="svg-piece' +
         (p.i % 2 ? " alt" : "") +
         (p.locked ? " locked" : "") +
+        // indice de la pièce : un clic ouvre sa ligne, le survol la relie à sa ligne (part-hover.js)
+        '" data-part="' +
+        p.i +
         '" stroke-width="' +
         strokeWidth +
         // pièce posée dans un trou d'un panneau figé, pas encore figée : contour en pointillés
