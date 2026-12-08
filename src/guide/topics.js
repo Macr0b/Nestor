@@ -4,7 +4,7 @@
    (le premier sélecteur trouvé et visible). */
 
 export const GUIDE_CATEGORIES = [
-  { id: "start", topics: ["start", "privacy"] },
+  { id: "start", topics: ["about", "start", "privacy"] },
   { id: "nest", topics: ["import", "panels", "rotation", "lock", "kit", "saw", "export", "quick"] },
   { id: "machines", topics: ["mill", "laser", "notebook"] },
   { id: "project", topics: ["materials", "cost", "projects", "folder", "profile"] }
@@ -12,6 +12,7 @@ export const GUIDE_CATEGORIES = [
 
 /* tab absent : la fiche désigne un élément visible depuis tous les onglets (bouton du haut) */
 export const GUIDE_TOPICS = {
+  about: { steps: 4, icon: "info", show: { targets: [".cartouche"] } },
   start: { steps: 4, icon: "play", show: { tab: "tabNest", targets: ["#drop"] } },
   privacy: { steps: 4, icon: "shield", show: { targets: ["#btnSettings"] } },
   import: { steps: 4, icon: "import", show: { tab: "tabNest", targets: ["#drop"] } },

@@ -503,4 +503,44 @@ describe("Ergonomie", { skip }, () => {
     assert.deepEqual(page.errors, []);
     await page.context().close();
   });
+
+  test("cartouche : « Fonctionne · Sur ton appareil, hors ligne » ; NESTOR ouvre « Qu’est-ce que Nestor ? »", async () => {
+    const page = await open();
+    const text = await page.textContent(".cartouche");
+    assert.match(text, /Fonctionne\s*Sur ton appareil, hors ligne/);
+    assert.doesNotMatch(text, /Alimenté|Claude/);
+    // rien de coupé dans la case
+    assert.ok(
+      await page.$eval(
+        '.cartouche [data-i18n="cart.runsValue"]',
+        (s) => s.parentElement.scrollWidth <= s.parentElement.clientWidth + 1
+      )
+    );
+    await page.click(".cart-name");
+    assert.equal(await page.isVisible("#guide"), true);
+    assert.equal(await page.textContent("#guideTopicTitle"), "Qu’est-ce que Nestor ?");
+    const sheet = await page.textContent("#guide");
+    for (const words of [
+      "sur ton appareil",
+      "sans connexion",
+      "Pas d’IA dedans",
+      "Claude",
+      "fabmanager",
+      "Tes données"
+    ])
+      assert.ok(sheet.includes(words), words);
+    // au clavier aussi
+    await page.keyboard.press("Escape");
+    await page.focus(".cart-name");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.isVisible("#guide"), true);
+    // en anglais
+    await page.keyboard.press("Escape");
+    await page.click("#btnSettings");
+    await page.selectOption("#langSel", "en");
+    await page.click("#btnCloseSet");
+    assert.match(await page.textContent(".cartouche"), /Runs\s*On your device, offline/);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
 });
