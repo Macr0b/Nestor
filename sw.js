@@ -1,6 +1,6 @@
 /* Service worker : fonctionnement hors ligne et mises à jour.
    À chaque nouvelle version, changer VERSION ci-dessous ET APP_VERSION dans src/version.js. */
-const VERSION = "1.10.6";
+const VERSION = "1.10.7";
 const CACHE = "nestor-" + VERSION;
 const FILES = [
   "./",
@@ -202,8 +202,15 @@ const FILES = [
   "fonts/ibm-plex-mono-latin-500-normal.woff2"
 ];
 
+/* Une fois tout en cache, la nouvelle version prend la main sans attendre : la page vient déjà du réseau, et c'est
+   elle qui propose de recharger si sa version n'est plus la bonne (voir src/ui/updates.js). */
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {

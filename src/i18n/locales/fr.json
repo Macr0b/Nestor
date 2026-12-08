@@ -190,6 +190,7 @@
   "calc.cancelled": "Calcul annulé.",
   "calc.many": "{n} pièces à placer : ça peut prendre du temps.",
   "news.121": "Les quantités ne sont plus plafonnées à 500, les pièces trop grandes sont signalées tout de suite, et un bouton Annuler apparaît pendant un long calcul.",
+  "news.1107": "Correction : le bandeau « Nouvelle version disponible » pouvait revenir sans fin. Les mises à jour s’installent maintenant toutes seules, et le bandeau ne paraît que si la page ouverte est plus ancienne.",
   "news.1106": "Plus aucun nom de marque dans les textes et les fiches. En bas de l’appli, le nombre de nestorisations (fichiers exportés depuis le site, par tout le monde), si le comptage anonyme est activé.",
   "news.1105": "Fraisage recalé : en tendre, fraise de 8 à 2 dents, 10 000 tr/min et 2 133 mm/min ; les autres familles suivent la même règle. Panneau figé : après un changement de repère, les pièces ajoutées partent du nouveau repère, qui devient aussi le zéro des exports.",
   "news.1104": "« Projet » en haut ne sert plus qu’au projet en cours ; la liste des projets passe dans « Profil » → « Mes projets », avec « Mes matières » pour les modifier ou les supprimer. Le dossier de sauvegarde du profil s’affiche avant d’enregistrer. Matière à toi : choisis seulement sa dureté pour le fraisage. Nouveau : graver le nom des pièces, et le nom du calque sur les pièces dans le PDF.",

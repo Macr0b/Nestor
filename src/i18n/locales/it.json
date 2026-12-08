@@ -190,6 +190,7 @@
   "calc.cancelled": "Calcolo annullato.",
   "calc.many": "{n} pezzi da posizionare: può richiedere tempo.",
   "news.121": "Le quantità non sono più limitate a 500, i pezzi troppo grandi vengono segnalati subito e durante un calcolo lungo compare il pulsante Annulla.",
+  "news.1107": "Correzione: il banner «Nuova versione disponibile» poteva ripresentarsi all’infinito. Ora gli aggiornamenti si installano da soli e il banner compare solo se la pagina aperta è più vecchia.",
   "news.1106": "Nessun nome di marca nei testi e nelle schede. In fondo all’app: il numero di nestorizzazioni (file esportati dal sito, da tutti), se il conteggio anonimo è attivo.",
   "news.1105": "Fresatura ricalibrata: materiale tenero, fresa da 8 mm a 2 taglienti, 10 000 giri/min e 2 133 mm/min; le altre famiglie seguono la stessa regola. Pannello bloccato: dopo aver spostato l’origine, i pezzi aggiunti partono dalla nuova origine, che diventa anche lo zero degli export.",
   "news.1104": "«Progetto» in alto serve ormai solo al progetto in corso; l’elenco dei progetti passa in «Profilo» → «I miei progetti», con «I miei materiali» per modificarli o eliminarli. La cartella di backup del profilo è mostrata prima di salvare. Materiale tuo: scegli solo la sua durezza per la fresatura. Novità: incidere il nome dei pezzi, e il nome del livello sui pezzi nel PDF.",

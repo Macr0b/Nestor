@@ -190,6 +190,7 @@
   "calc.cancelled": "Berekening geannuleerd.",
   "calc.many": "{n} onderdelen te plaatsen: dit kan even duren.",
   "news.121": "Aantallen zijn niet meer beperkt tot 500, te grote onderdelen worden meteen gemeld en tijdens een lange berekening verschijnt een knop Annuleren.",
+  "news.1107": "Correctie: de melding ‘Nieuwe versie beschikbaar’ kon eindeloos terugkomen. Updates installeren zich nu vanzelf, en de melding verschijnt alleen als de geopende pagina ouder is.",
   "news.1106": "Geen merknamen meer in teksten en hulpkaarten. Onderaan de app: het aantal nestorisaties (door iedereen vanaf de site geëxporteerde bestanden), als anoniem tellen aan staat.",
   "news.1105": "Frezen opnieuw afgesteld: zacht materiaal, frees van 8 mm met 2 snijkanten, 10 000 tpm en 2 133 mm/min; de andere families volgen dezelfde regel. Vaste plaat: na het verplaatsen van de oorsprong vertrekken toegevoegde onderdelen vanaf de nieuwe oorsprong, die ook het nulpunt van de exports wordt.",
   "news.1104": "‘Project’ bovenaan is nu alleen nog voor het huidige project; de projectlijst verhuist naar ‘Profiel’ → ‘Mijn projecten’, met ‘Mijn materialen’ om te wijzigen of te verwijderen. De back-upmap van het profiel staat zichtbaar vóór het opslaan. Eigen materiaal: kies alleen de hardheid voor het frezen. Nieuw: onderdeelnamen graveren, en de laagnaam op onderdelen in de pdf.",

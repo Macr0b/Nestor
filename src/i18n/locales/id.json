@@ -190,6 +190,7 @@
   "calc.cancelled": "Perhitungan dibatalkan.",
   "calc.many": "{n} komponen untuk ditata: ini bisa memakan waktu.",
   "news.121": "Jumlah tidak lagi dibatasi 500, komponen yang terlalu besar langsung ditandai, dan tombol Batal muncul saat perhitungan lama.",
+  "news.1107": "Perbaikan: spanduk “Versi baru tersedia” bisa muncul terus-menerus. Pembaruan kini terpasang sendiri, dan spanduk hanya muncul jika halaman yang terbuka lebih lama.",
   "news.1106": "Tak ada lagi nama merek di teks dan kartu bantuan. Di bagian bawah aplikasi: jumlah nestorisasi (berkas yang diekspor semua orang dari situs), jika penghitungan anonim aktif.",
   "news.1105": "Frais diatur ulang: bahan lunak, mata frais 8 mm 2 sisi potong, 10 000 rpm dan 2 133 mm/menit; kelompok lain mengikuti aturan yang sama. Lembaran terkunci: setelah titik asal dipindah, potongan tambahan dimulai dari titik asal baru, yang juga menjadi nol ekspor.",
   "news.1104": "“Proyek” di atas kini hanya untuk proyek yang sedang dibuka; daftar proyek pindah ke “Profil” → “Proyekku”, bersama “Bahanku” untuk mengubah atau menghapus. Folder cadangan profil terlihat sebelum menyimpan. Bahanmu sendiri: pilih saja kekerasannya untuk frais. Baru: ukir nama potongan, dan nama lapisan pada potongan di PDF.",

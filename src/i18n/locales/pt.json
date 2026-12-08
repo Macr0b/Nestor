@@ -190,6 +190,7 @@
   "calc.cancelled": "Cálculo cancelado.",
   "calc.many": "{n} peças para posicionar: isso pode demorar.",
   "news.121": "As quantidades não são mais limitadas a 500, peças grandes demais são indicadas na hora e um botão Cancelar aparece durante um cálculo longo.",
+  "news.1107": "Correção: o aviso «Nova versão disponível» podia voltar sem fim. As atualizações agora se instalam sozinhas, e o aviso só aparece se a página aberta for mais antiga.",
   "news.1106": "Já não há nomes de marcas nos textos e fichas. No fundo da app: o número de nestorizações (ficheiros exportados a partir do site, por todos), se a contagem anónima estiver ativa.",
   "news.1105": "Fresagem reajustada: material macio, fresa de 8 mm com 2 cortes, 10 000 rpm e 2 133 mm/min; as outras famílias seguem a mesma regra. Chapa fixada: depois de mudar a origem, as peças acrescentadas partem da nova origem, que passa também a ser o zero das exportações.",
   "news.1104": "“Projeto” no topo serve agora só para o projeto atual; a lista de projetos passa para “Perfil” → “Os meus projetos”, com “Os meus materiais” para os alterar ou apagar. A pasta de cópia do perfil aparece antes de guardar. Material teu: escolhe só a sua dureza para a fresagem. Novo: gravar o nome das peças, e o nome da camada nas peças do PDF.",

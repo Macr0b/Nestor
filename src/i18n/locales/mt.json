@@ -190,6 +190,7 @@
   "calc.cancelled": "Il-kalkolu ġie kkanċellat.",
   "calc.many": "{n} biċċiet x’tqiegħed: jista’ jieħu ftit ħin.",
   "news.121": "Il-kwantitajiet m’għadhomx limitati għal 500, il-biċċiet kbar wisq jiġu indikati mill-ewwel, u buttuna Ikkanċella tidher waqt kalkolu twil.",
+  "news.1107": "Korrezzjoni: il-banner “Verżjoni ġdida disponibbli” seta’ jibqa’ jerġa’ jidher. L-aġġornamenti issa jinstallaw waħedhom, u l-banner jidher biss jekk il-paġna miftuħa tkun eqdem.",
   "news.1106": "M’hemmx aktar ismijiet ta’ marki fit-testi u l-iskedi. Fil-qiegħ tal-app: l-għadd ta’ nestorizzazzjonijiet (fajls esportati mis-sit, minn kulħadd), jekk l-għadd anonimu jkun mixgħul.",
   "news.1105": "Milling ikkalibrat mill-ġdid: materjal artab, cutter ta’ 8 mm b’2 xfar, 10 000 rpm u 2 133 mm/min; il-familji l-oħra jsegwu l-istess regola. Pannell imwaħħal: wara li tiċċaqlaq l-oriġini, il-biċċiet miżjuda jibdew mill-oriġini l-ġdida, li ssir ukoll iż-żero tal-esportazzjonijiet.",
   "news.1104": "“Proġett” fuq nett issa huwa biss għall-proġett kurrenti; il-lista tal-proġetti tmur f’“Profil” → “Il-proġetti tiegħi”, ma’ “Il-materjali tiegħi” biex timmodifikahom jew tħassarhom. Il-folder tal-backup tal-profil jidher qabel ma tissejvja. Materjal tiegħek: agħżel l-ebusija biss għall-milling. Ġdid: inċiżi l-isem tal-biċċiet, u l-isem tas-saff fuq il-biċċiet fil-PDF.",

@@ -190,6 +190,7 @@
   "calc.cancelled": "Výpočet zrušen.",
   "calc.many": "{n} dílů k rozmístění: může to chvíli trvat.",
   "news.121": "Množství už nejsou omezena na 500, příliš velké díly se ohlásí hned a při dlouhém výpočtu se objeví tlačítko Zrušit.",
+  "news.1107": "Oprava: lišta „K dispozici je nová verze“ se mohla vracet donekonečna. Aktualizace se teď instalují samy a lišta se zobrazí jen tehdy, když je otevřená stránka starší.",
   "news.1106": "V textech a nápovědě už nejsou názvy značek. Dole v aplikaci: počet nestorizací (soubory exportované ze stránky všemi), pokud je anonymní počítání zapnuté.",
   "news.1105": "Frézování nově vyladěné: měkký materiál, fréza 8 mm se 2 břity, 10 000 ot./min a 2 133 mm/min; ostatní skupiny se řídí stejným pravidlem. Zamčená deska: po přesunutí počátku vycházejí přidané díly z nového počátku, který je i nulou exportů.",
   "news.1104": "„Projekt“ nahoře teď slouží jen aktuálnímu projektu; seznam projektů se stěhuje do „Profil“ → „Moje projekty“, spolu s „Moje materiály“ pro úpravy a mazání. Složka zálohy profilu je vidět před uložením. Vlastní materiál: pro frézování zvol jen jeho tvrdost. Novinka: gravírování názvů dílů a název vrstvy na dílech v PDF.",

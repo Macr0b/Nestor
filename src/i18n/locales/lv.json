@@ -190,6 +190,7 @@
   "calc.cancelled": "Aprēķins atcelts.",
   "calc.many": "Jāizvieto {n} detaļas: tas var aizņemt laiku.",
   "news.121": "Daudzumi vairs nav ierobežoti līdz 500, pārāk lielas detaļas tiek norādītas uzreiz, un ilga aprēķina laikā parādās poga Atcelt.",
+  "news.1107": "Labojums: josla “Pieejama jauna versija” varēja parādīties bezgalīgi. Atjauninājumi tagad instalējas paši, un josla parādās tikai tad, ja atvērtā lapa ir vecāka.",
   "news.1106": "Tekstos un palīdzības kartītēs vairs nav zīmolu nosaukumu. Lietotnes apakšā: nestorizāciju skaits (visu no vietnes eksportētie faili), ja anonīmā skaitīšana ir ieslēgta.",
   "news.1105": "Frēzēšana pārregulēta: mīksts materiāls, 8 mm frēze ar 2 asmeņiem, 10 000 apgr./min un 2 133 mm/min; pārējās grupas ievēro to pašu likumu. Nofiksēta plātne: pēc sākumpunkta pārvietošanas pievienotās detaļas sākas no jaunā sākumpunkta, kas kļūst arī par eksportu nulli.",
   "news.1104": "“Projekts” augšā tagad ir tikai pašreizējam projektam; projektu saraksts pāriet uz “Profils” → “Mani projekti”, ar “Mani materiāli” to mainīšanai vai dzēšanai. Profila dublējuma mape redzama pirms saglabāšanas. Savs materiāls: izvēlies frēzēšanai tikai tā cietību. Jaunums: detaļu nosaukumu gravēšana un slāņa nosaukums uz detaļām PDF failā.",

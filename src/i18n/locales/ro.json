@@ -190,6 +190,7 @@
   "calc.cancelled": "Calcul anulat.",
   "calc.many": "{n} piese de așezat: poate dura ceva timp.",
   "news.121": "Cantitățile nu mai sunt limitate la 500, piesele prea mari sunt semnalate imediat, iar în timpul unui calcul lung apare butonul Anulează.",
+  "news.1107": "Corecție: bannerul „Versiune nouă disponibilă” putea reveni la nesfârșit. Actualizările se instalează acum singure, iar bannerul apare doar dacă pagina deschisă este mai veche.",
   "news.1106": "Nu mai există nume de mărci în texte și fișe. În partea de jos a aplicației: numărul de nestorizări (fișiere exportate de pe site, de toată lumea), dacă numărarea anonimă e activă.",
   "news.1105": "Frezare reglată din nou: material moale, freză de 8 mm cu 2 tăișuri, 10 000 rpm și 2 133 mm/min; celelalte familii urmează aceeași regulă. Placă fixată: după mutarea originii, piesele adăugate pornesc din noua origine, care devine și zero-ul exporturilor.",
   "news.1104": "„Proiect” de sus servește acum doar proiectului curent; lista proiectelor trece în „Profil” → „Proiectele mele”, cu „Materialele mele” pentru a le modifica sau șterge. Dosarul de copie al profilului apare înainte de salvare. Material propriu: alege doar duritatea pentru frezare. Nou: gravarea numelui pieselor și numele stratului pe piese în PDF.",

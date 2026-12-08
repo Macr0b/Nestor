@@ -190,6 +190,7 @@
   "calc.cancelled": "Számítás megszakítva.",
   "calc.many": "{n} alkatrész elhelyezése: ez eltarthat egy ideig.",
   "news.121": "A darabszám már nincs 500-ra korlátozva, a túl nagy alkatrészeket azonnal jelzi, és hosszú számításnál megjelenik a Mégse gomb.",
+  "news.1107": "Javítás: az „Új verzió érhető el” sáv a végtelenségig visszatérhetett. A frissítések most maguktól települnek, és a sáv csak akkor jelenik meg, ha a megnyitott oldal régebbi.",
   "news.1106": "Nincs többé márkanév a szövegekben és súgólapokon. Az alkalmazás alján: a nestorizálások száma (mindenki által a webhelyről exportált fájlok), ha a névtelen számlálás be van kapcsolva.",
   "news.1105": "Marás újrahangolva: puha anyag, 8 mm-es 2 élű maró, 10 000 ford./perc és 2 133 mm/perc; a többi csoport ugyanazt a szabályt követi. Rögzített lap: a kezdőpont áthelyezése után a hozzáadott alkatrészek az új kezdőponttól indulnak, ami az exportok nullpontja is lesz.",
   "news.1104": "A fenti „Projekt” most már csak az aktuális projektre szolgál; a projektlista átkerül ide: „Profil” → „Projektjeim”, a „Anyagaim” résszel együtt a módosításhoz vagy törléshez. A profil mentési mappája mentés előtt látszik. Saját anyag: marásnál elég a keménységét választani. Új: alkatrésznevek gravírozása, és a réteg neve az alkatrészeken a PDF-ben.",

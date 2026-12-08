@@ -190,6 +190,7 @@
   "calc.cancelled": "Obliczenia anulowane.",
   "calc.many": "{n} elementów do rozmieszczenia: to może potrwać.",
   "news.121": "Ilości nie są już ograniczone do 500, zbyt duże elementy są zgłaszane od razu, a podczas długich obliczeń pojawia się przycisk Anuluj.",
+  "news.1107": "Poprawka: pasek „Dostępna nowa wersja” mógł wracać bez końca. Aktualizacje instalują się teraz same, a pasek pojawia się tylko wtedy, gdy otwarta strona jest starsza.",
   "news.1106": "Koniec z nazwami marek w tekstach i kartach pomocy. Na dole aplikacji: liczba nestoryzacji (pliki wyeksportowane ze strony przez wszystkich), jeśli anonimowe liczenie jest włączone.",
   "news.1105": "Frezowanie dostrojone na nowo: miękki materiał, frez 8 mm z 2 ostrzami, 10 000 obr./min i 2 133 mm/min; pozostałe grupy stosują tę samą zasadę. Zablokowana płyta: po przesunięciu punktu odniesienia dodane elementy zaczynają się od nowego punktu, który staje się też zerem eksportów.",
   "news.1104": "„Projekt” u góry służy teraz tylko bieżącemu projektowi; lista projektów przenosi się do „Profil” → „Moje projekty”, razem z „Moje materiały” do zmiany lub usuwania. Folder kopii profilu widać przed zapisem. Własny materiał: wybierz tylko jego twardość do frezowania. Nowość: grawerowanie nazw elementów i nazwa warstwy na elementach w PDF.",

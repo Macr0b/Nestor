@@ -190,6 +190,7 @@
   "calc.cancelled": "Arvutus tühistati.",
   "calc.many": "{n} detaili paigutamiseks: see võib aega võtta.",
   "news.121": "Kogused pole enam 500-ga piiratud, liiga suured detailid märgitakse kohe ja pika arvutuse ajal ilmub nupp Tühista.",
+  "news.1107": "Parandus: riba „Saadaval on uus versioon“ võis lõputult tagasi tulla. Uuendused paigalduvad nüüd ise ja riba ilmub ainult siis, kui avatud leht on vanem.",
   "news.1106": "Tekstides ja abikaartidel pole enam kaubamärke. Rakenduse allosas: nestoriseerimiste arv (kõigi saidilt eksporditud failid), kui anonüümne loendamine on sees.",
   "news.1105": "Freesimine ümber seadistatud: pehme materjal, 8 mm 2 lõikeservaga frees, 10 000 p/min ja 2 133 mm/min; teised rühmad järgivad sama reeglit. Lukus plaat: pärast nullpunkti nihutamist lähtuvad lisatud detailid uuest nullpunktist, millest saab ka eksportide null.",
   "news.1104": "„Projekt“ üleval on nüüd ainult praeguse projekti jaoks; projektide loend kolib jaotisse „Profiil“ → „Minu projektid“, koos „Minu materjalid“-ga muutmiseks või kustutamiseks. Profiili varukoopia kaust on näha enne salvestamist. Oma materjal: vali freesimiseks ainult selle kõvadus. Uus: detailide nimede graveerimine ja kihi nimi detailidel PDF-is.",

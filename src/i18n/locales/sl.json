@@ -190,6 +190,7 @@
   "calc.cancelled": "Izračun preklican.",
   "calc.many": "{n} delov za razporeditev: to lahko traja.",
   "news.121": "Količine niso več omejene na 500, preveliki deli so takoj označeni, med dolgim izračunom pa se pojavi gumb Prekliči.",
+  "news.1107": "Popravek: pasica »Na voljo je nova različica« se je lahko vračala v nedogled. Posodobitve se zdaj namestijo same, pasica pa se prikaže le, če je odprta stran starejša.",
   "news.1106": "V besedilih in pomoči ni več imen blagovnih znamk. Na dnu aplikacije: število nestorizacij (datoteke, ki so jih vsi izvozili s spletnega mesta), če je anonimno štetje vklopljeno.",
   "news.1105": "Rezkanje na novo uglašeno: mehak material, 8 mm rezkar z 2 reziloma, 10 000 vrt./min in 2 133 mm/min; druge skupine sledijo istemu pravilu. Zaklenjena plošča: po premiku izhodišča dodani kosi začnejo pri novem izhodišču, ki postane tudi ničla izvozov.",
   "news.1104": "»Projekt« zgoraj je zdaj samo za trenutni projekt; seznam projektov se seli v »Profil« → »Moji projekti«, z »Moji materiali« za spreminjanje ali brisanje. Mapa varnostne kopije profila je vidna pred shranjevanjem. Lasten material: za rezkanje izberi samo njegovo trdoto. Novo: graviranje imen kosov in ime plasti na kosih v PDF.",

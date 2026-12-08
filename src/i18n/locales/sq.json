@@ -190,6 +190,7 @@
   "calc.cancelled": "Llogaritja u anulua.",
   "calc.many": "{n} pjesë për t’u vendosur: mund të zgjasë pak.",
   "news.121": "Sasitë nuk kufizohen më në 500, pjesët shumë të mëdha sinjalizohen menjëherë dhe gjatë një llogaritjeje të gjatë shfaqet butoni Anulo.",
+  "news.1107": "Ndreqje: shiriti «Version i ri në dispozicion» mund të rikthehej pa fund. Përditësimet tani instalohen vetë, dhe shiriti shfaqet vetëm nëse faqja e hapur është më e vjetër.",
   "news.1106": "Asnjë emër marke më në tekste dhe fletë ndihme. Në fund të aplikacionit: numri i nestorizimeve (skedarë të eksportuar nga faqja, nga të gjithë), nëse numërimi anonim është aktiv.",
   "news.1105": "Frezimi u rikalibrua: material i butë, frezë 8 mm me 2 tehe, 10 000 rrot/min dhe 2 133 mm/min; familjet e tjera ndjekin të njëjtin rregull. Pllakë e fiksuar: pasi zhvendoset origjina, pjesët e shtuara nisen nga origjina e re, e cila bëhet edhe zeroja e eksporteve.",
   "news.1104": "“Projekt” lart tani shërben vetëm për projektin aktual; lista e projekteve kalon te “Profili” → “Projektet e mia”, me “Materialet e mia” për t’i ndryshuar ose fshirë. Dosja e kopjes së profilit shfaqet para ruajtjes. Material yti: zgjidh vetëm fortësinë për frezimin. E re: grave emrin e pjesëve, dhe emrin e shtresës mbi pjesët në PDF.",

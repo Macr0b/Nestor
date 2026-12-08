@@ -190,6 +190,7 @@
   "calc.cancelled": "Berechnung abgebrochen.",
   "calc.many": "{n} Teile zu platzieren: das kann dauern.",
   "news.121": "Mengen sind nicht mehr auf 500 begrenzt, zu große Teile werden sofort gemeldet, und bei langen Berechnungen erscheint eine Abbrechen-Schaltfläche.",
+  "news.1107": "Korrektur: Das Banner „Neue Version verfügbar“ konnte endlos wiederkehren. Updates installieren sich jetzt von selbst, und das Banner erscheint nur, wenn die geöffnete Seite älter ist.",
   "news.1106": "Keine Markennamen mehr in Texten und Hilfeseiten. Unten in der App: die Zahl der Nestorisierungen (von allen über die Website exportierte Dateien), wenn das anonyme Zählen an ist.",
   "news.1105": "Fräsen neu abgestimmt: weiches Material, 8-mm-Fräser mit 2 Schneiden, 10 000 U/min und 2 133 mm/min; die anderen Familien folgen derselben Regel. Fixierte Platte: Nach dem Verschieben des Ursprungs gehen ergänzte Teile vom neuen Ursprung aus, der auch der Nullpunkt der Exporte wird.",
   "news.1104": "„Projekt“ oben dient nur noch dem aktuellen Projekt; die Projektliste wandert nach „Profil“ → „Meine Projekte“, mit „Meine Materialien“ zum Ändern oder Löschen. Der Sicherungsordner des Profils wird vor dem Speichern angezeigt. Eigenes Material: wähle nur seine Härte zum Fräsen. Neu: Teilenamen gravieren und den Ebenennamen auf den Teilen im PDF.",
