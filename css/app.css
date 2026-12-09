@@ -197,6 +197,7 @@ button:focus-visible,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  align-items: start;
 }
 .btn {
   text-decoration: none;
@@ -960,18 +961,28 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 #result .svg-open {
   pointer-events: none;
 }
+/* survol : la pièce en orange vif, contour épais (même épaisseur à l'écran quel que soit le zoom), les autres
+   pièces s'effacent */
+#result.hl-on .svg-piece:not(.part-hl) {
+  opacity: 0.28;
+}
+#result .svg-piece {
+  transition: opacity 0.12s;
+}
 #result .svg-piece.part-hl {
-  fill: color-mix(in srgb, var(--wood) 55%, #ffb830);
-  stroke: var(--wood-edge);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, #ffb830 80%, transparent));
+  fill: var(--hl, #ffb02e);
+  stroke: var(--hl-edge, #7a4a00);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hl, #ffb02e) 90%, transparent));
 }
 /* sans changer les marges : la ligne ne bouge pas sous la souris */
 .trow.part-hl {
-  background: color-mix(in srgb, var(--wood) 22%, transparent);
-  box-shadow: inset 3px 0 0 var(--wood-edge);
+  background: color-mix(in srgb, var(--hl, #ffb02e) 28%, transparent);
+  box-shadow: inset 4px 0 0 var(--hl-bar, #e08a00);
 }
 [dir="rtl"] .trow.part-hl {
-  box-shadow: inset -3px 0 0 var(--wood-edge);
+  box-shadow: inset -4px 0 0 var(--hl-bar, #e08a00);
 }
 .svg-open {
   fill: none;
@@ -1471,8 +1482,77 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   display: flex;
   align-items: center;
 }
-/* espace ou marge sous le minimum de la fraise */
+/* espace ou marge sous le minimum de la fraise : bord orange et une ligne sous le champ */
+.under-msg {
+  font-size: 12px;
+  font-family: var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--warn, #b5651d);
+}
 input.under-min {
   border-color: var(--warn, #c97a1e);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn, #c97a1e) 25%, transparent);
+}
+/* Réglages › Partager Nestor */
+.share-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+}
+.share-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.share-main .hint {
+  margin: 0;
+}
+.share-row {
+  display: flex;
+  gap: 8px;
+}
+.share-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+.share-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.share-btns .btn {
+  padding-inline: 10px;
+}
+#shareMsg:empty {
+  display: none;
+}
+.share-qr {
+  margin: 0;
+  width: 112px;
+  text-align: center;
+}
+.share-qr svg {
+  display: block;
+  width: 112px;
+  height: 112px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.share-qr figcaption {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+@media (max-width: 480px) {
+  .share-grid {
+    grid-template-columns: 1fr;
+  }
+  .share-qr {
+    margin-inline: auto;
+  }
 }

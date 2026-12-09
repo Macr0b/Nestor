@@ -155,8 +155,8 @@
         <p class="hint xp" id="xpOrigin" hidden data-i18n="origin.hint">Les pièces se regroupent à partir de ce point, et c’est le zéro des fichiers exportés.</p>
         <p class="hint xp" id="xpPanels" hidden data-i18n="panel.hint">Les panneaux sont utilisés dans l’ordre de la liste. Stock vide = illimité.</p>
         <div class="g4">
-          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input data-len type="text" id="sG" inputmode="decimal" min="0" step="0.5"></label>
-          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input data-len type="text" id="sM" inputmode="decimal" min="0" step="0.5"></label>
+          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input data-len type="text" id="sG" inputmode="decimal" min="0" step="0.5" aria-describedby="sGUnder"><small class="under-msg" id="sGUnder" hidden></small></label>
+          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input data-len type="text" id="sM" inputmode="decimal" min="0" step="0.5" aria-describedby="sMUnder"><small class="under-msg" id="sMUnder" hidden></small></label>
         </div>
         <p class="hint lock-hint" id="lockHint" data-i18n="lock.fieldsHint" hidden></p>
         <p class="hint gap-tool"><span id="toolIntro"></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnGapFromTool"></button> <span id="gapFromToolHow"></span></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnMarginFromTool"></button> <span id="marginFromToolHow"></span></span></p>
@@ -703,6 +703,30 @@
       <h2 data-i18n="set.install">Installer l’application</h2>
       <button class="btn primary" id="btnInstall" type="button" data-i18n="set.installBtn" hidden>Installer</button>
       <p class="hint" id="installHint"></p>
+    </div>
+    <div class="grp share">
+      <h2 data-i18n="share.title">Partager Nestor</h2>
+      <div class="share-grid">
+        <div class="share-main">
+          <div class="share-row">
+            <input id="shareUrl" type="text" readonly aria-label="Adresse de Nestor" data-i18n-aria="share.url">
+            <button class="btn primary" id="shareCopy" type="button" data-i18n="share.copy">Copier</button>
+          </div>
+          <p class="hint" id="shareMsg" aria-live="polite"></p>
+          <div class="share-btns">
+            <button class="btn" id="shareNative" type="button" data-i18n="share.native" hidden>Partager…</button>
+            <a class="btn" id="share-mail" data-i18n="share.mail">E-mail</a>
+            <a class="btn" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn" id="share-sms" data-i18n="share.sms">SMS</a>
+            <a class="btn" id="share-messenger" hidden>Messenger</a>
+            <a class="btn" id="share-telegram" target="_blank" rel="noopener">Telegram</a>
+          </div>
+        </div>
+        <figure class="share-qr">
+          <div id="shareQr"></div>
+          <figcaption data-i18n="share.qr">À scanner avec un téléphone</figcaption>
+        </figure>
+      </div>
     </div>
     <div class="grp">
       <h2 data-i18n="bug.title">Un problème ?</h2>

@@ -30,6 +30,7 @@ import { bindFoldBlocks } from "./ui/fold-blocks.js";
 import { bindExplanations } from "./ui/explain.js";
 import { bindQuickInput } from "./ui/quick-input.js";
 import { bindUndo, resetHistory } from "./ui/undo.js";
+import { bindSharePanel } from "./ui/share-panel.js";
 import { bindTabs } from "./ui/tabs.js";
 import { bindUpdates } from "./ui/updates.js";
 import { APP_VERSION } from "./version.js";
@@ -57,6 +58,7 @@ async function start() {
   bindExplanations();
   bindQuickInput();
   bindUndo();
+  bindSharePanel();
   bindInstall();
   bindUpdates();
   bindMaterialsTab();

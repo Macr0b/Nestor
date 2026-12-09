@@ -140,10 +140,18 @@ describe("Ergonomie", { skip }, () => {
       assert.ok(lit.every((p) => p === i));
       assert.deepEqual(await hlRows(page), [i]);
     }
+    // les autres pièces s'effacent, la pièce survolée garde toute sa force (après le fondu)
+    await page.waitForTimeout(250);
+    const opacity = (sel) => page.$eval(sel, (e) => +getComputedStyle(e).opacity);
+    assert.ok((await opacity('#result .svg-piece[data-part="0"]')) < 0.5, "autres pièces effacées");
+    assert.equal(await opacity('#result .svg-piece[data-part="3"]'), 1);
     // sortie de la liste : plus rien
     await page.mouse.move(1270, 5);
     assert.deepEqual(await hlPieces(page), []);
     assert.deepEqual(await hlRows(page), []);
+    assert.equal(await page.evaluate(() => document.getElementById("result").classList.contains("hl-on")), false);
+    await page.waitForTimeout(200);
+    assert.equal(await opacity('#result .svg-piece[data-part="0"]'), 1, "tout revient");
     // survol d'une pièce du plan (le numéro posé dessus laisse passer la souris)
     // le disque a un trou au centre : on vise l'anneau
     const disc = page.locator('#result .svg-piece[data-part="2"]').first();
@@ -417,11 +425,18 @@ describe("Ergonomie", { skip }, () => {
     // fraise Ø 6 : espace minimal 13, marge minimale 7 ; l'exemple a 2 et 5
     assert.equal(await under("sG"), true);
     assert.equal(await under("sM"), true);
+    // une ligne sous chaque champ dit pourquoi, et les deux champs restent alignés
+    assert.equal(await page.textContent("#sGUnder"), "Trop juste pour la fraise (13 mm min.)");
+    assert.equal(await page.textContent("#sMUnder"), "Trop juste pour la fraise (7 mm min.)");
+    assert.equal((await page.locator("#sG").boundingBox()).y, (await page.locator("#sM").boundingBox()).y);
     await page.click("#btnGapFromTool");
     await page.click("#btnMarginFromTool");
     assert.equal(await under("sG"), false);
     assert.equal(await under("sM"), false);
+    assert.equal(await page.isVisible("#sGUnder"), false);
+    assert.equal(await page.isVisible("#sMUnder"), false);
     await page.fill("#sG", "12.9");
+    assert.equal(await page.isVisible("#sGUnder"), true);
     assert.equal(await under("sG"), true);
     await page.fill("#sG", "13");
     assert.equal(await under("sG"), false);
@@ -542,5 +557,77 @@ describe("Ergonomie", { skip }, () => {
     assert.match(await page.textContent(".cartouche"), /Runs\s*On your device, offline/);
     assert.deepEqual(page.errors, []);
     await page.context().close();
+  });
+
+  test("Partager Nestor : adresse, copier, liens prêts, QR code, autre langue", async () => {
+    const page = await open();
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.click("#btnSettings");
+    assert.equal(await page.inputValue("#shareUrl"), "https://macr0b.github.io/Nestor/");
+    await page.click("#shareCopy");
+    await page.waitForFunction(() => document.getElementById("shareMsg").textContent === "Copié !");
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://macr0b.github.io/Nestor/");
+    const href = (id) => page.getAttribute("#share-" + id, "href");
+    const message =
+      "Nestor – imbrication de pièces sur panneaux, fichiers CNC, laser et scie. Gratuit, sur ton appareil, hors ligne : https://macr0b.github.io/Nestor/";
+    assert.equal(await href("mail"), "mailto:?subject=Nestor&body=" + encodeURIComponent(message));
+    assert.equal(await href("whatsapp"), "https://wa.me/?text=" + encodeURIComponent(message));
+    assert.equal(await href("sms"), "sms:?&body=" + encodeURIComponent(message));
+    assert.match(
+      await href("telegram"),
+      /^https:\/\/t\.me\/share\/url\?url=https%3A%2F%2Fmacr0b\.github\.io%2FNestor%2F&text=Nestor/
+    );
+    assert.equal(
+      await href("messenger"),
+      "fb-messenger://share/?link=" + encodeURIComponent("https://macr0b.github.io/Nestor/")
+    );
+    // Messenger : seulement sur écran tactile ; menu de l'appareil : seulement s'il existe
+    assert.equal(await page.isVisible("#share-messenger"), false);
+    assert.equal(
+      await page.isVisible("#shareNative"),
+      await page.evaluate(() => typeof navigator.share === "function")
+    );
+    // QR code : celui de l'adresse, vérifié par ailleurs avec un lecteur
+    assert.equal(await page.locator("#shareQr svg").count(), 1);
+    assert.match(await page.getAttribute("#shareQr svg", "viewBox"), /0 0 37 37/);
+    // presse-papiers refusé : l'adresse est sélectionnée, prête à copier
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("refusé"));
+    });
+    await page.click("#shareCopy");
+    await page.waitForFunction(() => /Sélectionne/.test(document.getElementById("shareMsg").textContent));
+    assert.equal(await page.evaluate(() => document.activeElement.id), "shareUrl");
+    assert.deepEqual(
+      await page.evaluate(() => [document.activeElement.selectionStart, document.activeElement.selectionEnd]),
+      [0, 32],
+      "toute l'adresse sélectionnée"
+    );
+    // en anglais
+    await page.selectOption("#langSel", "en");
+    await page.waitForFunction(() => /Free%2C%20on%20your%20device/.test(document.getElementById("share-mail").href));
+    assert.match(decodeURIComponent(await href("mail")), /Free, on your device, offline: https:/);
+    assert.equal(await page.textContent(".share h2"), "Share Nestor");
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+    // téléphone : Messenger apparaît, la partie tient sur l'écran
+    const ctx = await browser.newContext({
+      locale: "fr-FR",
+      viewport: { width: 390, height: 800 },
+      hasTouch: true,
+      isMobile: true,
+      serviceWorkers: "block"
+    });
+    const phone = await ctx.newPage();
+    await phone.goto(base);
+    await phone.waitForSelector(".sheet", { timeout: 20000 });
+    await phone.click("#btnSettings");
+    await phone.locator(".share").scrollIntoViewIfNeeded();
+    assert.equal(await phone.isVisible("#share-messenger"), true);
+    assert.ok(
+      await phone.evaluate(
+        () => document.querySelector(".share").scrollWidth <= document.querySelector(".share").clientWidth + 1
+      )
+    );
+    await ctx.close();
   });
 });

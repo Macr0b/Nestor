@@ -263,8 +263,11 @@ function markToolMinimum() {
     ["sG", state.sheet.gap, tool && tool.gap],
     ["sM", state.sheet.margin, tool && tool.margin]
   ].forEach(function (f) {
-    var under = !!f[2] && parseNumber(f[1], 0) < f[2] - 1e-6;
+    var under = !!f[2] && parseNumber(f[1], 0) < f[2] - 1e-6,
+      message = byId(f[0] + "Under");
     byId(f[0]).classList.toggle("under-min", under);
+    message.hidden = !under;
+    message.textContent = under ? translate("panel.underMin", { v: showLength(f[2], { digits: 2 }) }) : "";
   });
 }
 

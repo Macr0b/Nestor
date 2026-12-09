@@ -13,6 +13,8 @@ function setHighlight(i) {
   document.querySelectorAll(".part-hl").forEach(function (el) {
     el.classList.remove("part-hl");
   });
+  // pendant un survol, les autres pièces du plan s'effacent
+  byId("result").classList.toggle("hl-on", i !== null);
   if (i === null) return;
   document
     .querySelectorAll('#types .trow[data-i="' + i + '"], #result .svg-piece[data-part="' + i + '"]')

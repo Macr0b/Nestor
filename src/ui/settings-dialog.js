@@ -16,8 +16,11 @@ import { closeModal, openModal } from "./modal.js";
 import { setStatsEnabled, statsEnabled } from "../stats/export-stats.js";
 import { renderExportTotal } from "./export-total.js";
 import { refreshExplanations } from "./explain.js";
+import { renderSharePanel } from "./share-panel.js";
 
 function openSettings() {
+  // partage : message dans la langue du moment, « Copié ! » effacé
+  renderSharePanel();
   openModal("settings", byId("btnCloseSet"), byId("btnSettings"));
 }
 
@@ -36,6 +39,7 @@ function refreshAll() {
   refreshInstallButton();
   renderExportTotal();
   refreshExplanations();
+  renderSharePanel();
 }
 
 function showUnitsChoice() {
