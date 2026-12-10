@@ -261,4 +261,27 @@ describe("Formes, calculs gardés, bulles d'aide", { skip }, () => {
     assert.deepEqual(page.errors, []);
     await page.context().close();
   });
+  test("nouveautés : par version, rangées en nouveau / amélioré / corrigé, toutes traduites ; la première est la version en cours", async () => {
+    const page = await open();
+    const version = (await readFile(join(ROOT, "src/version.js"), "utf8")).match(/APP_VERSION = "([^"]+)"/)[1];
+    await page.click("#btnSettings");
+    assert.equal(await page.textContent("#newsList > li:first-child .nv"), version);
+    assert.ok((await page.locator("#newsList > li").count()) > 40);
+    const tags = await page.$$eval("#newsList .ntag", (v) => [...new Set(v.map((t) => t.textContent))].sort());
+    assert.deepEqual(tags, ["Amélioré", "Corrigé", "Nouveau"]);
+    // chaque catégorie présente a au moins une ligne, et aucune clé brute ne s'affiche
+    assert.equal(await page.locator("#newsList .ncat:not(:has(li))").count(), 0);
+    assert.doesNotMatch(await page.textContent("#newsList"), /rn\.|news\./);
+    // les versions sans contenu propre sont regroupées sous un seul titre
+    assert.ok((await page.$$eval("#newsList .nv", (v) => v.map((x) => x.textContent))).includes("1.0.1 – 1.0.4"));
+    // en arabe : même structure, sans clé brute
+    await page.selectOption("#langSel", "ar");
+    await page.waitForFunction(() => document.documentElement.dir === "rtl");
+    assert.deepEqual(await page.$$eval("#newsList > li:first-child .ntag", (v) => v.map((t) => t.textContent)), [
+      "تحسين"
+    ]);
+    assert.doesNotMatch(await page.textContent("#newsList"), /rn\.|news\./);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
 });

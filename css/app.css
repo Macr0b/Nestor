@@ -826,7 +826,7 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   display: grid;
   gap: 10px;
 }
-.news li {
+.news > li {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 2px 10px;
@@ -842,10 +842,40 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   font-size: 12px;
   color: var(--muted);
 }
-.news p {
+/* une catégorie (nouveau, amélioré, corrigé) : étiquette de couleur, puis une ligne par changement */
+.news .ncat {
   grid-column: 1/-1;
+}
+.news .ntag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin: 4px 0 2px;
+}
+.news .ncat-n .ntag {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+.news .ncat-a .ntag {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.news .ncat-c .ntag {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.news ul {
   margin: 0;
+  padding-inline-start: 18px;
   font-size: 14px;
+  line-height: 1.45;
+}
+.news ul li {
+  margin: 1px 0;
 }
 .result {
   display: grid;
