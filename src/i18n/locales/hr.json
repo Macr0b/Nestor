@@ -210,6 +210,7 @@
   "calc.cancelled": "Izračun otkazan.",
   "calc.many": "{n} dijelova za raspored: to može potrajati.",
   "news.121": "Količine više nisu ograničene na 500, preveliki dijelovi odmah se označavaju, a tijekom dugog izračuna pojavljuje se gumb Odustani.",
+  "news.1111": "Nova, kraća adresa: nestor.rophistudio.fr. Stara vodi ovamo; aplikacija instalirana sa stare adrese nudi da jednim klikom ponesete svoje podatke.",
   "news.1110": "Ručni unos: krug, podloška, elipsa, duguljasti otvor, romb, trokut, mnogokut, polukrug i zaobljeni kutovi. Račun upisan u polje („200 + 2”) vraća se kad se vratiš u polje, da ga možeš ispraviti. Pomoć pri prelasku mišem preko postavki. I Nestor se priprema za promjenu adrese: tvoji podaci slijede jednim klikom.",
   "news.1109": "Puno vidljivije isticanje: dio postaje jarko narančast, a ostali blijede. Ispod razmaka i ruba piše „Pretijesno za glodalo” kad je tako. Novo u Postavkama: „Podijeli Nestor” (kopiraj adresu, pošalji je e-poštom, WhatsAppom, SMS-om, Messengerom, Telegramom ili izbornikom uređaja, ili je skeniraj kao QR kod).",
   "news.1108": "Plan ostaje sa strane dok se pomičeš kroz postavke. Prelazak mišem preko dijela prikazuje ga na planu (i obrnuto); klik na planu otvara njegov redak. Zbijeniji retci dijelova, traka „Izvezi” ispod brojki, otpad prikazan posvuda, računanje u poljima mjera („600-2*5”), Shift + strelice = ±10, ⌘Z / ⇧⌘Z za poništavanje i ponavljanje, objašnjenja iza malih „?”. Nova kartica „Što je Nestor?” na vrhu Vodiča; otvara se i klikom na NESTOR u zaglavlju crteža.",

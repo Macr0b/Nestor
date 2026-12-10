@@ -210,6 +210,7 @@
   "calc.cancelled": "Hesaplama iptal edildi.",
   "calc.many": "Yerleştirilecek {n} parça var: bu biraz sürebilir.",
   "news.121": "Miktarlar artık 500 ile sınırlı değil, fazla büyük parçalar hemen bildiriliyor ve uzun hesaplamalarda bir İptal düğmesi çıkıyor.",
+  "news.1111": "Yeni, daha kısa adres: nestor.rophistudio.fr. Eskisi buraya yönlendirir; eski adresten kurulan uygulama verilerini tek tıkla taşımayı önerir.",
   "news.1110": "Elle giriş: daire, pul, elips, oval delik, eşkenar dörtgen, üçgen, çokgen, yarım daire ve yuvarlak köşeler. Bir alana yazılan hesap (“200 + 2”), alana geri döndüğünde düzeltebilmen için geri gelir. Ayarların üzerine gelince yardım ipuçları. Ve Nestor adres değiştirmeye hazırlanıyor: verilerin tek tıkla taşınacak.",
   "news.1109": "Çok daha belirgin vurgulama: parça parlak turuncu olur, diğerleri soluklaşır. Aralık ve kenar boşluğunun altında, gerektiğinde “Freze için fazla dar” yazar. Ayarlarda yeni: “Nestor’u paylaş” (adresi kopyala; e-posta, WhatsApp, SMS, Messenger, Telegram ya da cihaz menüsüyle gönder veya QR kod olarak tara).",
   "news.1108": "Ayarlarda aşağı inerken plan yanında kalır. Bir parçanın üzerine gelmek onu planda gösterir (ve tersi); plana tıklamak satırını açar. Daha derli toplu parça satırları, rakamların altında “Dışa aktar” çubuğu, fire her yerde, ölçü alanlarında hesap (“600-2*5”), Shift + oklar = ±10, geri almak ve yinelemek için ⌘Z / ⇧⌘Z, küçük “?” işaretlerinin arkasında açıklamalar. Kılavuzun başında yeni “Nestor nedir?” kartı; antetteki NESTOR’a tıklayınca da açılır.",

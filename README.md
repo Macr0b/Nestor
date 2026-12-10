@@ -6,7 +6,7 @@ Export SVG et DXF, onglet Fraisage (vitesse de broche, avance, profondeur de pas
 Nesting of DXF, SVG and AI parts on sheets for laser, CNC and saw cutting.
 SVG and DXF export, Milling tab (spindle speed, feed rate, depth of cut), works offline, 45 languages.
 
-**Application : https://macr0b.github.io/Nestor/**
+**Application : https://nestor.rophistudio.fr/**
 
 Installation, mise en ligne et mises à jour : voir [LISEZMOI.md](LISEZMOI.md).
 

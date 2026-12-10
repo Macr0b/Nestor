@@ -565,23 +565,23 @@ describe("Ergonomie", { skip }, () => {
     const page = await open();
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.click("#btnSettings");
-    assert.equal(await page.inputValue("#shareUrl"), "https://macr0b.github.io/Nestor/");
+    assert.equal(await page.inputValue("#shareUrl"), "https://nestor.rophistudio.fr/");
     await page.click("#shareCopy");
     await page.waitForFunction(() => document.getElementById("shareMsg").textContent === "Copié !");
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://macr0b.github.io/Nestor/");
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://nestor.rophistudio.fr/");
     const href = (id) => page.getAttribute("#share-" + id, "href");
     const message =
-      "Nestor – imbrication de pièces sur panneaux, fichiers CNC, laser et scie. Gratuit, sur ton appareil, hors ligne : https://macr0b.github.io/Nestor/";
+      "Nestor – imbrication de pièces sur panneaux, fichiers CNC, laser et scie. Gratuit, sur ton appareil, hors ligne : https://nestor.rophistudio.fr/";
     assert.equal(await href("mail"), "mailto:?subject=Nestor&body=" + encodeURIComponent(message));
     assert.equal(await href("whatsapp"), "https://wa.me/?text=" + encodeURIComponent(message));
     assert.equal(await href("sms"), "sms:?&body=" + encodeURIComponent(message));
     assert.match(
       await href("telegram"),
-      /^https:\/\/t\.me\/share\/url\?url=https%3A%2F%2Fmacr0b\.github\.io%2FNestor%2F&text=Nestor/
+      /^https:\/\/t\.me\/share\/url\?url=https%3A%2F%2Fnestor\.rophistudio\.fr%2F&text=Nestor/
     );
     assert.equal(
       await href("messenger"),
-      "fb-messenger://share/?link=" + encodeURIComponent("https://macr0b.github.io/Nestor/")
+      "fb-messenger://share/?link=" + encodeURIComponent("https://nestor.rophistudio.fr/")
     );
     // Messenger : seulement sur écran tactile ; menu de l'appareil : seulement s'il existe
     assert.equal(await page.isVisible("#share-messenger"), false);
@@ -601,7 +601,7 @@ describe("Ergonomie", { skip }, () => {
     assert.equal(await page.evaluate(() => document.activeElement.id), "shareUrl");
     assert.deepEqual(
       await page.evaluate(() => [document.activeElement.selectionStart, document.activeElement.selectionEnd]),
-      [0, 32],
+      [0, 30],
       "toute l'adresse sélectionnée"
     );
     // en anglais

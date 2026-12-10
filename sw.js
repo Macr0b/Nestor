@@ -1,6 +1,6 @@
 /* Service worker : fonctionnement hors ligne et mises à jour.
    À chaque nouvelle version, changer VERSION ci-dessous ET APP_VERSION dans src/version.js. */
-const VERSION = "1.10.10";
+const VERSION = "1.10.11";
 const CACHE = "nestor-" + VERSION;
 const FILES = [
   "./",

@@ -210,6 +210,7 @@
   "calc.cancelled": "Aprēķins atcelts.",
   "calc.many": "Jāizvieto {n} detaļas: tas var aizņemt laiku.",
   "news.121": "Daudzumi vairs nav ierobežoti līdz 500, pārāk lielas detaļas tiek norādītas uzreiz, un ilga aprēķina laikā parādās poga Atcelt.",
+  "news.1111": "Jauna, īsāka adrese: nestor.rophistudio.fr. Vecā ved šeit; no vecās adreses instalēta lietotne piedāvā paņemt tavus datus līdzi ar vienu klikšķi.",
   "news.1110": "Ievade ar roku: aplis, paplāksne, elipse, iegarena atvere, rombs, trijstūris, daudzstūris, pusaplis un noapaļoti stūri. Laukā ierakstīts aprēķins (“200 + 2”) atgriežas, kad atgriezies laukā, lai to varētu labot. Palīdzības teksti, uzvirzot uz iestatījumiem. Un Nestor gatavojas mainīt adresi: tavi dati sekos ar vienu klikšķi.",
   "news.1109": "Daudz skaidrāks izcēlums: detaļa kļūst spilgti oranža, pārējās izbalē. Zem atstarpes un malas ir “Par šauru frēzei”, ja tā ir. Jaunums iestatījumos: “Kopīgot Nestor” (nokopēt adresi, nosūtīt to pa e-pastu, WhatsApp, SMS, Messenger, Telegram vai ierīces izvēlnē, vai noskenēt kā QR kodu).",
   "news.1108": "Plāns paliek blakus, kamēr ritini iestatījumus. Uzvirzot uz detaļas, tā tiek parādīta plānā (un otrādi); klikšķis plānā atver tās rindu. Kompaktākas detaļu rindas, josla “Eksportēt” zem skaitļiem, atgriezumi redzami visur, aprēķini izmēru laukos (“600-2*5”), Shift + bultas = ±10, ⌘Z / ⇧⌘Z atsaukšanai un atkārtošanai, skaidrojumi aiz maziem “?”. Jauna kartīte “Kas ir Nestor?” ceļveža sākumā; to atver arī klikšķis uz NESTOR rasējuma stūrī.",

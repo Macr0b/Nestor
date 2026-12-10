@@ -210,6 +210,7 @@
   "calc.cancelled": "Calculation cancelled.",
   "calc.many": "{n} parts to place: this may take a while.",
   "news.121": "Quantities are no longer capped at 500, oversized parts are reported right away, and a Cancel button appears during a long calculation.",
+  "news.1111": "New, shorter address: nestor.rophistudio.fr. The old one leads here; an app installed from the old address offers to bring your data along in one click.",
   "news.1110": "Manual entry: circle, ring, ellipse, slot, diamond, triangle, polygon, half circle and rounded corners. A calculation typed in a field (“200 + 2”) comes back when you return to it, so you can fix it. Hover hints on the settings. And Nestor is getting ready to change address: your data will follow in one click.",
   "news.1109": "Much clearer hover: the part turns bright orange and the others fade. Under the gap and margin, “Too tight for the cutter” when it is. New in Settings: “Share Nestor” (copy the address, send it by email, WhatsApp, SMS, Messenger, Telegram or your device’s menu, or scan it as a QR code).",
   "news.1108": "The plan stays beside you as you scroll through the settings. Hovering a part shows it on the plan (and the other way round); clicking the plan opens its row. More compact part rows, an “Export” bar under the figures, waste shown everywhere, calculations in length fields (“600-2*5”), Shift + arrows = ±10, ⌘Z / ⇧⌘Z to undo and redo, explanations tucked behind small “?”. New “What is Nestor?” sheet at the top of the Guide, also opened by clicking NESTOR in the title block.",

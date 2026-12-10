@@ -210,6 +210,7 @@
   "calc.cancelled": "Výpočet zrušený.",
   "calc.many": "{n} dielov na rozmiestnenie: môže to chvíľu trvať.",
   "news.121": "Množstvá už nie sú obmedzené na 500, príliš veľké diely sa ohlásia hneď a pri dlhom výpočte sa objaví tlačidlo Zrušiť.",
+  "news.1111": "Nová, kratšia adresa: nestor.rophistudio.fr. Stará vedie sem; aplikácia nainštalovaná zo starej adresy ponúkne preniesť vaše údaje jedným kliknutím.",
   "news.1110": "Zadanie ručne: kruh, podložka, elipsa, drážka, kosoštvorec, trojuholník, mnohouholník, polkruh a zaoblené rohy. Výpočet napísaný do poľa („200 + 2“) sa vráti, keď sa do poľa vrátiš, aby si ho mohol opraviť. Nápoveda pri prejdení myšou na nastavenia. A Nestor sa chystá zmeniť adresu: tvoje dáta sa prenesú jedným kliknutím.",
   "news.1109": "Oveľa výraznejšie zvýraznenie: diel zoranžovie a ostatné vyblednú. Pod medzerou a okrajom sa ukáže „Na frézu príliš tesné“, keď to platí. Nové v Nastaveniach: „Zdieľať Nestor“ (skopírovať adresu, poslať e-mailom, cez WhatsApp, SMS, Messenger, Telegram či ponuku zariadenia, alebo naskenovať ako QR kód).",
   "news.1108": "Plán zostáva vedľa, keď posúvaš nastavenia. Prejdenie myšou na diel ho ukáže v pláne (a naopak); kliknutie v pláne otvorí jeho riadok. Kompaktnejšie riadky dielov, lišta „Exportovať“ pod číslami, odpad zobrazený všade, výpočty v poliach rozmerov („600-2*5“), Shift + šípky = ±10, ⌘Z / ⇧⌘Z na späť a znova, vysvetlenia za malými „?“. Nová karta „Čo je Nestor?“ na začiatku sprievodcu; otvorí sa aj kliknutím na NESTOR v rohovej pečiatke.",

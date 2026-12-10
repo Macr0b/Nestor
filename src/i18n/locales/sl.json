@@ -210,6 +210,7 @@
   "calc.cancelled": "Izračun preklican.",
   "calc.many": "{n} delov za razporeditev: to lahko traja.",
   "news.121": "Količine niso več omejene na 500, preveliki deli so takoj označeni, med dolgim izračunom pa se pojavi gumb Prekliči.",
+  "news.1111": "Nov, krajši naslov: nestor.rophistudio.fr. Stari vodi sem; aplikacija, nameščena s starega naslova, ponudi prenos vaših podatkov z enim klikom.",
   "news.1110": "Ročni vnos: krog, podložka, elipsa, podolgovata odprtina, romb, trikotnik, mnogokotnik, polkrog in zaobljeni vogali. Račun, vpisan v polje (»200 + 2«), se vrne, ko se vrneš v polje, da ga lahko popraviš. Pomoč ob premiku miške nad nastavitve. In Nestor se pripravlja na nov naslov: tvoji podatki ti sledijo z enim klikom.",
   "news.1109": "Veliko bolj vidno označevanje: del postane živo oranžen, drugi zbledijo. Pod razmikom in robom piše »Pretesno za rezkar«, ko je tako. Novo v nastavitvah: »Deli Nestor« (kopiraj naslov, pošlji ga po e-pošti, WhatsAppu, SMS-u, Messengerju, Telegramu ali meniju naprave ali ga skeniraj kot QR-kodo).",
   "news.1108": "Načrt ostane ob strani, medtem ko se pomikaš po nastavitvah. Ko z miško preideš čez del, se pokaže na načrtu (in obratno); klik na načrtu odpre njegovo vrstico. Strnjene vrstice delov, vrstica »Izvozi« pod številkami, ostanek prikazan povsod, računi v poljih mer (»600-2*5«), Shift + puščice = ±10, ⌘Z / ⇧⌘Z za razveljavitev in ponovitev, razlage za majhnimi »?«. Nova kartica »Kaj je Nestor?« na začetku vodnika; odpre jo tudi klik na NESTOR v glavi risbe.",
