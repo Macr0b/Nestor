@@ -1,10 +1,9 @@
 /* Service worker : fonctionnement hors ligne et mises à jour.
    À chaque nouvelle version, changer VERSION ci-dessous ET APP_VERSION dans src/version.js. */
-const VERSION = "1.10.11";
+const VERSION = "1.10.12";
 const CACHE = "nestor-" + VERSION;
 const FILES = [
   "./",
-  "index.html",
   "css/app.css",
   "css/blueprint.css",
   "css/cost.css",
@@ -247,16 +246,9 @@ self.addEventListener("message", (e) => {
    version, même juste après une mise à jour (avant, le code venait du cache de l'ancienne version alors que la page
    était déjà la nouvelle : bug vu sur iPhone en 1.2.6). Chaque fichier reçu est recopié dans le cache.
    Hors ligne, tout vient du cache, donc d'une seule et même version. */
-/* Adresse déménagée : la page ou un fichier est renvoyé ailleurs. L'appli déjà installée reste alors celle du cache,
-   avec les données de cette adresse ; un bandeau propose de les emporter (voir src/ui/move-notice.js). */
-function movedAway(r) {
-  return !!r && (r.type === "opaqueredirect" || (r.redirected && new URL(r.url).origin !== self.location.origin));
-}
-
 function networkFirst(req, cacheKey) {
   return fetch(req)
     .then((r) => {
-      if (movedAway(r)) return caches.match(cacheKey || req, { ignoreSearch: true }).then((cached) => cached || r);
       if (r && r.ok) {
         const copy = r.clone();
         caches.open(CACHE).then((c) => c.put(cacheKey || req, copy));
@@ -271,7 +263,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // vérification du déménagement : elle doit voir la vraie réponse du réseau
-  if (url.searchParams.has("moved-check")) return;
-  e.respondWith(networkFirst(req, req.mode === "navigate" ? "index.html" : null));
+  // la page est rangée sous « ./ » : certains hébergeurs renvoient « index.html » vers « ./ », et une réponse
+  // renvoyée ne peut pas servir de page
+  e.respondWith(networkFirst(req, req.mode === "navigate" ? "./" : null));
 });

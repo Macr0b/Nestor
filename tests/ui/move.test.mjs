@@ -1,8 +1,8 @@
-/* Déménagement vers la nouvelle adresse : l'appli installée à l'ancienne adresse reste utilisable (gardée en cache),
-   dit « Nestor a déménagé » et emporte les données à la nouvelle adresse en un clic.
+/* Déménagement vers la nouvelle adresse : l'ancienne sert toujours l'appli (une appli installée là se met donc à
+   jour et garde ses données), qui y dit « Nestor a déménagé » et emporte les données à la nouvelle en un clic.
    Les deux adresses sont servies ici en local, en HTTPS (certificat de test fait à la volée par openssl, jeté
    ensuite), et le navigateur les fait pointer sur ces serveurs (--host-resolver-rules). L'ancienne adresse
-   sert l'appli sous /Nestor/, puis, une fois « déménagée », renvoie tout (301) vers la nouvelle. */
+   sert l'appli sous /Nestor/, la nouvelle à la racine. */
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:https";
@@ -40,22 +40,21 @@ const TYPES = {
   ".woff2": "font/woff2"
 };
 
-let moved = false;
 let oldServer, newServer, browser, certDir;
 
 function handler(prefix) {
   return async (req, res) => {
     let path = decodeURIComponent(new URL(req.url, "https://x").pathname);
     if (prefix) {
-      if (moved) {
-        res.writeHead(301, { Location: "https://nestor.rophistudio.fr" + path.slice(prefix.length - 1) });
-        return res.end();
-      }
       if (!path.startsWith(prefix)) {
         res.writeHead(404);
         return res.end();
       }
       path = "/" + path.slice(prefix.length);
+    } else if (path === "/index.html") {
+      // comme Cloudflare Pages : « index.html » est renvoyé vers « / »
+      res.writeHead(308, { Location: "/" });
+      return res.end();
     }
     if (path.endsWith("/")) path += "index.html";
     try {
@@ -129,7 +128,6 @@ async function context() {
 
 /** Appli ouverte à l'ancienne adresse, service worker en place, langue anglaise choisie (réglage à emporter). */
 async function installedOldApp(ctx) {
-  moved = false;
   const page = await ctx.newPage();
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
@@ -143,24 +141,45 @@ async function installedOldApp(ctx) {
 }
 
 describe("déménagement", { skip }, () => {
-  test("avant le déménagement : pas de bandeau", async () => {
+  test("à la nouvelle adresse : pas de bandeau", async () => {
     const ctx = await context();
-    const page = await installedOldApp(ctx);
-    await page.reload();
-    await page.waitForSelector(".sheet");
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on("pageerror", (e) => page.errors.push(e.message));
+    await page.goto(NEW);
+    await page.waitForSelector(".sheet", { timeout: 20000 });
     await page.waitForTimeout(800);
     assert.equal(await page.isVisible("#moveBanner"), false);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
 
-  test("après : l'appli reste là avec ses données, et les emporte en un clic à la nouvelle adresse", async () => {
+  test("nouvelle adresse installée : marche hors ligne, même si « index.html » y renvoie vers « / »", async () => {
     const ctx = await context();
-    const page = await installedOldApp(ctx);
-    moved = true;
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on("pageerror", (e) => page.errors.push(e.message));
+    await page.goto(NEW);
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60000 });
+    await page.waitForSelector(".sheet", { timeout: 20000 });
+    // installation finie (tout le cache rempli)
+    await page.waitForFunction(
+      async () => (await caches.keys()).length > 0 && (await navigator.serviceWorker.ready).active
+    );
+    await ctx.setOffline(true);
     await page.reload();
     await page.waitForSelector(".sheet", { timeout: 20000 });
-    assert.equal(page.url(), OLD, "pas renvoyée vers une appli vide");
+    assert.ok((await page.evaluate(() => document.styleSheets.length)) > 5, "styles chargés");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("à l'ancienne : l'appli marche avec ses données, dit le déménagement et les emporte en un clic", async () => {
+    const ctx = await context();
+    const page = await installedOldApp(ctx);
+    await page.reload();
+    await page.waitForSelector(".sheet", { timeout: 20000 });
+    assert.equal(page.url(), OLD);
     await page.waitForSelector("#moveBanner:not([hidden])", { timeout: 10000 });
     assert.match(await page.textContent("#moveText"), /moved to nestor\.rophistudio\.fr/);
     // l'appli de l'ancienne adresse marche toujours, avec son réglage
@@ -197,7 +216,6 @@ describe("déménagement", { skip }, () => {
     });
     await there.close();
     const page = await installedOldApp(ctx);
-    moved = true;
     await page.reload();
     await page.waitForSelector("#moveBanner:not([hidden])", { timeout: 15000 });
     const [fresh] = await Promise.all([ctx.waitForEvent("page"), page.click("#moveGo")]);
@@ -209,7 +227,6 @@ describe("déménagement", { skip }, () => {
   test("nouvelle fenêtre impossible (fenêtre bloquée) : proposer d'enregistrer le profil en fichier", async () => {
     const ctx = await context();
     const page = await installedOldApp(ctx);
-    moved = true;
     await page.reload();
     await page.waitForSelector("#moveBanner:not([hidden])", { timeout: 15000 });
     await page.evaluate(() => {
@@ -224,7 +241,6 @@ describe("déménagement", { skip }, () => {
 
   test("la nouvelle adresse n'accepte que l'ancienne : un message d'ailleurs est ignoré", async () => {
     const ctx = await context();
-    moved = false;
     const page = await ctx.newPage();
     // ouverte par une page d'ailleurs, avec #transfert
     await page.goto(NEW);

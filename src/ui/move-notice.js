@@ -1,8 +1,9 @@
 /* Nestor — Copyright 2026 Robin Philippe (Macr0b) — Licence Nestor 1.0 (voir LICENSE). Nom et logos réservés (voir TRADEMARK.md). */
 /* Déménagement de Nestor vers sa nouvelle adresse.
-   - À l'ancienne adresse : si elle renvoie maintenant ailleurs, l'appli (gardée en cache par sw.js) affiche
-     « Nestor a déménagé » et propose d'emporter les données (profil, matières, projets) en un clic : la nouvelle
-     adresse s'ouvre et les reçoit par message, puis demande confirmation avant de les ajouter.
+   - À l'ancienne adresse (qui sert toujours l'appli, à jour : une appli installée là se met donc à jour et garde
+     ses données) : bandeau « Nestor a déménagé », qui propose d'emporter les données (profil, matières, projets)
+     en un clic : la nouvelle adresse s'ouvre et les reçoit par message, puis demande confirmation avant de les
+     ajouter.
    - À la nouvelle adresse (ouverte avec #transfert) : elle se signale à l'ancienne, reçoit le profil, et l'ouvre
      comme un fichier de profil (Ajouter / Tout remplacer).
    Si la nouvelle fenêtre ne répond pas (fenêtre séparée, bloquée), on propose d'enregistrer le profil en fichier. */
@@ -13,19 +14,6 @@ import { byId } from "../util/dom.js";
 import { host } from "../util/host.js";
 
 const WAIT_MS = 20000;
-
-/* L'adresse de cette page renvoie-t-elle ailleurs ? (vrai seulement en ligne, et une fois le déménagement fait) */
-async function hasMoved() {
-  try {
-    const r = await fetch("./index.html?moved-check=" + Date.now(), {
-      redirect: "manual",
-      cache: "no-store"
-    });
-    return r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400);
-  } catch (e) {
-    return false;
-  }
-}
 
 function showBanner(state) {
   const text = {
@@ -102,8 +90,5 @@ export function bindMoveNotice(profileText, saveProfile, openReceived) {
   });
   byId("moveSave").addEventListener("click", saveProfile);
   if (location.origin === NEW_ORIGIN) receiveProfile(openReceived);
-  if (location.origin === OLD_ORIGIN)
-    hasMoved().then(function (moved) {
-      if (moved) showBanner("ask");
-    });
+  if (location.origin === OLD_ORIGIN) showBanner("ask");
 }
