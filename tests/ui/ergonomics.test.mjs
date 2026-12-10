@@ -165,7 +165,9 @@ describe("Ergonomie", { skip }, () => {
     // clic : la ligne de la pièce prend le focus
     await disc.click({ force: true, position: onRing });
     assert.equal(await page.evaluate(() => document.activeElement.closest(".trow")?.dataset.i), "2");
-    // au clavier : parcourir une ligne la met en valeur
+    // au clavier (souris posée ailleurs, sortie du plan bien passée) : parcourir une ligne la met en valeur
+    await page.mouse.move(5, 450);
+    await page.waitForFunction(() => !document.querySelector("#result .svg-piece.part-hl"));
     await page.focus(qty(3));
     assert.deepEqual(await hlRows(page), [3]);
     // après un nouveau calcul, la pièce survolée reste en valeur

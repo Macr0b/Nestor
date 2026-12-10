@@ -120,6 +120,36 @@ test("historique : frappes d'un même champ en moins d'une seconde = une étape"
   assert.equal(h.undo().sheet.gap, 2);
 });
 
+test("historique : le calcul fait en quittant le champ rejoint ses frappes, même après une pause", () => {
+  const h = createHistory(),
+    state = project(),
+    snap = () => takePhoto(state, options());
+  h.reset(snap());
+  // « 4 + 3 » tapé : le « 4 » vaut déjà quelque chose, puis 7 en quittant le champ, 3 s plus tard
+  state.sheet.gap = 4;
+  h.record(snap(), "sG", 0);
+  state.sheet.gap = 7;
+  h.record(snap(), "sG", 3000, true);
+  assert.equal(h.undo().sheet.gap, 2, "une seule étape : retour à avant la saisie");
+  assert.equal(h.undo(), null);
+  // revenu plus tard dans le même champ (cut) : sa fin de saisie est une nouvelle étape
+  h.reset(snap());
+  h.cut();
+  state.sheet.gap = 9;
+  h.record(snap(), "sG", 9000, true);
+  assert.equal(h.undo().sheet.gap, 7);
+  assert.equal(h.undo(), null);
+  state.sheet.gap = 7;
+  // la fin de saisie d'un autre champ reste une étape à part
+  h.reset(snap());
+  state.sheet.gap = 3;
+  h.record(snap(), "sG", 0);
+  state.sheet.margin = 9;
+  h.record(snap(), "sM", 100, true);
+  assert.equal(h.undo().sheet.margin, 5);
+  assert.equal(h.undo().sheet.gap, 7);
+});
+
 test("historique : 100 étapes au plus, et un projet ouvert repart de zéro", () => {
   const h = createHistory(),
     state = project(),

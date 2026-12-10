@@ -7,6 +7,7 @@ import { byId, escapeHtml } from "../util/dom.js";
 
 /* nouveautés des dernières versions (réglages) */
 const RELEASE_NOTES = [
+  ["1.10.10", "2026-12-10", "news.1110"],
   ["1.10.9", "2026-12-09", "news.1109"],
   ["1.10.8", "2026-12-08", "news.1108"],
   ["1.10.7", "2026-12-08", "news.1107"],

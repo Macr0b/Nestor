@@ -5,7 +5,7 @@
 
 export const GUIDE_CATEGORIES = [
   { id: "start", topics: ["about", "start", "privacy"] },
-  { id: "nest", topics: ["import", "panels", "rotation", "lock", "kit", "saw", "export", "quick"] },
+  { id: "nest", topics: ["import", "shapes", "panels", "rotation", "lock", "kit", "saw", "export", "quick"] },
   { id: "machines", topics: ["mill", "laser", "notebook"] },
   { id: "project", topics: ["materials", "cost", "projects", "folder", "profile"] }
 ];
@@ -16,6 +16,7 @@ export const GUIDE_TOPICS = {
   start: { steps: 4, icon: "play", show: { tab: "tabNest", targets: ["#drop"] } },
   privacy: { steps: 4, icon: "shield", show: { targets: ["#btnSettings"] } },
   import: { steps: 4, icon: "import", show: { tab: "tabNest", targets: ["#drop"] } },
+  shapes: { steps: 4, icon: "shapes", show: { tab: "tabNest", targets: ["#manShapes", '[data-src="manual"]'] } },
   panels: { steps: 4, icon: "grid", show: { tab: "tabNest", targets: ["#panelRows"] } },
   rotation: { steps: 4, icon: "rotate", show: { tab: "tabNest", targets: ['[data-k="rot"]', "#rotAll"] } },
   kit: { steps: 4, icon: "box", show: { tab: "tabNest", targets: ["#kitBox", '[data-k="kit"]'] } },

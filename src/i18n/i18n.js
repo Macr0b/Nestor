@@ -103,6 +103,10 @@ export async function applyLanguage(code) {
   document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
     el.setAttribute("aria-label", translate(el.getAttribute("data-i18n-aria")));
   });
+  // bulles d'aide au survol (gardées aussi dans data-help : un champ de cote y ajoute son calcul)
+  document.querySelectorAll("[data-i18n-tip]").forEach(function (el) {
+    el.dataset.help = el.title = translate(el.getAttribute("data-i18n-tip"));
+  });
   byId("verLbl").textContent = translate("set.version", { v: APP_VERSION });
   renderReleaseNotes(info.locale || code);
 }

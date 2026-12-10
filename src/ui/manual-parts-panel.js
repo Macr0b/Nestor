@@ -1,5 +1,5 @@
 /* Nestor — Copyright 2026 Robin Philippe (Macr0b) — Licence Nestor 1.0 (voir LICENSE). Nom et logos réservés (voir TRADEMARK.md). */
-/* « Saisir à la main » : ajout de pièces rectangulaires (nom, longueur, largeur, quantité, sens fixe), une par une
+/* « Saisir à la main » : ajout de pièces (forme, nom, cotes, quantité, sens fixe), une par une
    ou collées depuis un tableur. Elles rejoignent la liste des pièces, où elles se modifient comme les autres. */
 
 import { translate } from "../i18n/i18n.js";
@@ -11,6 +11,7 @@ import { byId } from "../util/dom.js";
 import { lengthUnits } from "../util/units.js";
 import { readLengthField, setLengthField } from "./lengths.js";
 import { renderAll } from "./render-all.js";
+import { bindShapePicker, needsWidth, renderShapePicker, shapeEntry } from "./manual-shape-picker.js";
 
 /* Ajoute des pièces au projet ; l'exemple du premier lancement laisse alors la place. */
 function addManualParts(parts) {
@@ -70,18 +71,30 @@ function addFromForm() {
     length: readLengthField(byId("manL")),
     width: readLengthField(byId("manW")),
     qty: byId("manQty").value === "" ? 1 : Number(byId("manQty").value),
-    fixed: byId("manFixed").checked
+    fixed: byId("manFixed").checked,
+    shape: shapeEntry()
   });
-  if (!part) {
-    showMessage(translate("manual.needSize"));
-    byId(readLengthField(byId("manL")) > 0 ? "manW" : "manL").focus();
+  if (!part || part.error) {
+    const error = part ? part.error : "size";
+    showMessage(
+      translate(error === "hole" ? "manual.holeTooBig" : error === "sides" ? "manual.badSides" : "manual.needSize")
+    );
+    const missing =
+      error === "hole"
+        ? "manW"
+        : error === "sides"
+          ? "manSides"
+          : readLengthField(byId("manL")) > 0 && needsWidth()
+            ? "manW"
+            : "manL";
+    byId(missing).focus();
     return;
   }
   addManualParts([part]);
   showMessage(translate("manual.added", { n: 1 }));
-  byId("manName").value = "";
-  byId("manL").value = "";
-  byId("manW").value = "";
+  ["manName", "manL", "manW", "manR"].forEach(function (id) {
+    byId(id).value = "";
+  });
   byId("manQty").value = "1";
   byId("manName").focus();
 }
@@ -105,6 +118,7 @@ function addFromPaste(text) {
 }
 
 export function bindManualPartsPanel() {
+  bindShapePicker();
   byId("srcChoice").addEventListener("click", function (e) {
     const b = e.target.closest("[data-src]");
     if (b) showSource(b.dataset.src);
@@ -125,4 +139,5 @@ export function bindManualPartsPanel() {
 /* Unités changées dans les réglages : les champs de cotes suivent. */
 export function renderManualPartsPanel() {
   if (!byId("manualForm").hidden) prepareLengthFields();
+  renderShapePicker();
 }

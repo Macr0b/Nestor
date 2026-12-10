@@ -88,10 +88,11 @@ export function createHistory() {
     },
     /* Nouvelle photo après une modification. group : la même saisie (un champ) dans la seconde qui suit ne fait
        qu'une seule étape. Rend vrai si le projet a changé. */
-    record(photo, group, now) {
+    record(photo, group, now, closing) {
       const key = photoKey(photo);
       if (key === currentKey) return false;
-      const sameBurst = group && group === lastGroup && now - lastTime < 1000 && undoStack.length;
+      // closing : fin de saisie du champ (on le quitte, son calcul est fait) : même étape que ses frappes, sans délai
+      const sameBurst = group && group === lastGroup && (closing || now - lastTime < 1000) && undoStack.length;
       if (!sameBurst) {
         undoStack.push(current);
         if (undoStack.length > LIMIT) undoStack.shift();
@@ -118,6 +119,10 @@ export function createHistory() {
       currentKey = photoKey(current);
       lastGroup = null;
       return current;
+    },
+    /* On revient dans un champ : ce qu'on y tape maintenant est une nouvelle étape. */
+    cut() {
+      lastGroup = null;
     },
     canUndo() {
       return undoStack.length > 0;

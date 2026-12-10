@@ -2327,17 +2327,17 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
       "Machines",
       "Projet"
     ]);
-    assert.equal(await page.locator(".guide-item").count(), 19);
+    assert.equal(await page.locator(".guide-item").count(), 20);
     assert.equal(await page.textContent("#guideTopicTitle"), "Qu’est-ce que Nestor ?");
     assert.equal(await page.locator(".guide-steps li").count(), 4);
     // « Suivant » passe à la fiche d'après
-    assert.match(await page.textContent(".guide-kicker"), /1 \/ 19/);
+    assert.match(await page.textContent(".guide-kicker"), /1 \/ 20/);
     assert.equal(await page.locator('[data-pager="prev"]').count(), 0);
     await page.click('[data-pager="next"]');
     assert.equal(await page.textContent("#guideTopicTitle"), "Premier plan en 2 minutes");
     await page.click('[data-pager="next"]');
     assert.equal(await page.textContent("#guideTopicTitle"), "Tes données");
-    assert.match(await page.textContent(".guide-kicker"), /3 \/ 19/);
+    assert.match(await page.textContent(".guide-kicker"), /3 \/ 20/);
     assert.equal(await page.getAttribute('[data-pager="prev"]', "aria-label"), "Précédent : Premier plan en 2 minutes");
     assert.equal(await page.getAttribute('[data-pager="next"]', "aria-label"), "Suivant : Importer des pièces");
     // flèches du clavier : fiche suivante / précédente, mais pas pendant la saisie dans la recherche
@@ -2374,7 +2374,7 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     assert.equal(await page.locator(".guide-item").count(), 0);
     assert.match(await page.textContent("#guideNav"), /Aucune fiche ne parle de « zzz »/);
     await page.fill("#guideSearch", "");
-    assert.equal(await page.locator(".guide-item").count(), 19);
+    assert.equal(await page.locator(".guide-item").count(), 20);
     // Échap ferme et rend le focus au bouton Guide
     await page.keyboard.press("Escape");
     assert.equal(await page.isVisible("#guide"), false);

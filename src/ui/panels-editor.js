@@ -2,6 +2,7 @@
 /* Panneaux (taille, stock, origine), écart, marge, méthode et options. */
 
 import { sawKerf } from "../export/export-files.js";
+import { tipPanelRows } from "./row-tips.js";
 import { exportOptions } from "../export/export-options.js";
 import { translate } from "../i18n/i18n.js";
 import { validOrigin } from "../placement/origin.js";
@@ -157,6 +158,7 @@ function renderPanels() {
       );
     })
     .join("");
+  tipPanelRows(byId("panels"));
 }
 
 function materialTag() {

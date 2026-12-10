@@ -110,12 +110,16 @@
           <button type="button" data-src="file" aria-pressed="true" data-i18n="manual.tabFile">Importer un fichier</button>
           <button type="button" data-src="manual" aria-pressed="false" data-i18n="manual.tabManual">Saisir à la main</button>
         </div>
-        <form class="manual-form" id="manualForm" hidden>
+        <form class="manual-form" id="manualForm" novalidate hidden>
+          <div class="m-shapes" id="manShapes" role="radiogroup" aria-label="Forme" data-i18n-aria="manual.shape"></div>
           <label class="f m-name"><span data-i18n="manual.name">Pièce</span><input type="text" id="manName" maxlength="200" data-i18n-ph="manual.namePh" placeholder="Côté"></label>
-          <label class="f"><span data-i18n="panel.L">Longueur (↑)</span><input data-len id="manL" type="text" inputmode="decimal" min="0" step="any"></label>
-          <label class="f"><span data-i18n="panel.W">Largeur (→)</span><input data-len id="manW" type="text" inputmode="decimal" min="0" step="any"></label>
+          <label class="f" id="manLWrap"><span id="manLLbl">Longueur (↑)</span><input data-len id="manL" type="text" inputmode="decimal" min="0" step="any"></label>
+          <label class="f" id="manWWrap"><span id="manWLbl">Largeur (→)</span><input data-len id="manW" type="text" inputmode="decimal" min="0" step="any"></label>
           <label class="f m-qty"><span data-i18n="piece.qty">Qté</span><input id="manQty" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
-          <label class="m-fixed"><input type="checkbox" id="manFixed"> <span data-i18n="piece.rotFix">Sens fixe</span></label>
+          <label class="f" id="manRWrap" hidden><span data-i18n="manual.radius">Rayon des coins</span><input data-i18n-tip="tip.manR" data-len id="manR" type="text" inputmode="decimal" min="0" step="any"></label>
+          <label class="f" id="manSidesWrap" hidden><span data-i18n="manual.sides">Côtés</span><input id="manSides" type="number" inputmode="numeric" min="3" max="64" step="1" value="6"></label>
+          <label class="f" id="manTriWrap" hidden><span data-i18n="manual.triKind">Triangle</span><select id="manTri"><option value="" data-i18n="manual.triIso">Isocèle</option><option value="right" data-i18n="manual.triRight">Rectangle</option></select></label>
+          <label class="m-fixed"><input data-i18n-tip="tip.manFixed" type="checkbox" id="manFixed"> <span data-i18n="piece.rotFix">Sens fixe</span></label>
           <span class="m-add"><button type="submit" class="btn" data-i18n="manual.add">Ajouter</button> <button type="button" class="xp-btn" aria-controls="xpManual" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span>
           <p class="hint m-msg" id="manualMsg" aria-live="polite"></p>
           <p class="hint m-hint xp" id="xpManual" hidden data-i18n="manual.hint">Colle aussi des lignes d’un tableur dans un champ : nom, longueur, largeur, quantité. Les pièces ajoutées rejoignent la liste des pièces, où tu changes leur nom, leurs cotes, leur quantité et leur sens.</p>
@@ -130,7 +134,7 @@
         <div class="row" id="addWrap" hidden><label class="btn sm addbtn"><span data-i18n="file.add">+ Ajouter des fichiers</span><input type="file" id="fileAdd" multiple></label></div>
         <div class="fileinfo" id="fileInfo"></div>
         <label class="f"><span data-i18n="file.units">Unités du fichier</span>
-          <select id="unitSel">
+          <select data-i18n-tip="tip.unitSel" id="unitSel">
             <option value="auto" data-i18n="unit.auto">Automatique</option>
             <option value="1" data-i18n="unit.mm">1 unité = 1 mm</option>
             <option value="10" data-i18n="unit.cm">1 unité = 1 cm</option>
@@ -145,7 +149,7 @@
 
       <section class="box" aria-labelledby="h-panel">
         <div class="phead"><h2 id="h-panel" data-i18n="panel.title">Panneaux (mm)</h2><button type="button" class="help-btn" data-guide="panels">?</button></div>
-        <label class="f mat-pick"><span data-i18n="lib.projectMaterial">Matière</span><select id="nestMaterial"></select></label>
+        <label class="f mat-pick"><span data-i18n="lib.projectMaterial">Matière</span><select data-i18n-tip="tip.nestMaterial" id="nestMaterial"></select></label>
         <div id="panelRows">
           <div class="pnl phd" aria-hidden="true"><span class="pcol"></span><span data-i18n="panel.L">Longueur (↑)</span><span></span><span data-i18n="panel.W">Largeur (→)</span><span data-i18n="panel.qty">Stock</span><span data-i18n="origin.short">Repère</span><span></span><span></span></div>
           <div class="pnls" id="panels"></div>
@@ -155,19 +159,19 @@
         <p class="hint xp" id="xpOrigin" hidden data-i18n="origin.hint">Les pièces se regroupent à partir de ce point, et c’est le zéro des fichiers exportés.</p>
         <p class="hint xp" id="xpPanels" hidden data-i18n="panel.hint">Les panneaux sont utilisés dans l’ordre de la liste. Stock vide = illimité.</p>
         <div class="g4">
-          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input data-len type="text" id="sG" inputmode="decimal" min="0" step="0.5" aria-describedby="sGUnder"><small class="under-msg" id="sGUnder" hidden></small></label>
-          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input data-len type="text" id="sM" inputmode="decimal" min="0" step="0.5" aria-describedby="sMUnder"><small class="under-msg" id="sMUnder" hidden></small></label>
+          <label class="f"><span data-i18n="panel.gap">Espace entre pièces</span><input data-i18n-tip="tip.sG" data-len type="text" id="sG" inputmode="decimal" min="0" step="0.5" aria-describedby="sGUnder"><small class="under-msg" id="sGUnder" hidden></small></label>
+          <label class="f"><span data-i18n="panel.margin">Marge au bord</span><input data-i18n-tip="tip.sM" data-len type="text" id="sM" inputmode="decimal" min="0" step="0.5" aria-describedby="sMUnder"><small class="under-msg" id="sMUnder" hidden></small></label>
         </div>
         <p class="hint lock-hint" id="lockHint" data-i18n="lock.fieldsHint" hidden></p>
         <p class="hint gap-tool"><span id="toolIntro"></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnGapFromTool"></button> <span id="gapFromToolHow"></span></span><br><span class="nowrap"><button type="button" class="linkbtn" id="btnMarginFromTool"></button> <span id="marginFromToolHow"></span></span></p>
         <label class="f"><span data-i18n="panel.method">Méthode</span>
-          <select id="sMode">
+          <select data-i18n-tip="tip.sMode" id="sMode">
             <option value="nest" data-i18n="method.nest">Imbrication selon la forme (laser, CNC)</option>
             <option value="rect" data-i18n="method.rect">Rectangles (coupes droites à la scie)</option>
           </select>
         </label>
         <label class="f" for="cutSel"><span class="f-xp"><span data-i18n="cuts.label">Coupes de chutes</span><button type="button" class="xp-btn" aria-controls="xpCuts" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span>
-          <select id="cutSel">
+          <select data-i18n-tip="tip.cutSel" id="cutSel">
             <option value="" data-i18n="cuts.none">Aucune</option>
             <option value="simple" data-i18n="cuts.simple">Simples (bord à bord)</option>
             <option value="detail" data-i18n="cuts.detail">Détaillées (autour des pièces)</option>
@@ -178,7 +182,7 @@
           <label class="dlopt"><input type="checkbox" id="sawOrder"> <span data-i18n="saw.option">Ordre des coupes à la scie</span> <button type="button" class="xp-btn" aria-controls="xpSaw" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></label>
           <div id="sawBladeWrap" hidden>
             <div class="saw-fields">
-              <label class="f saw-blade"><span data-i18n="saw.kerf">Épaisseur de lame</span><input data-len id="sawKerf" type="text" inputmode="decimal" min="0" step="any"></label>
+              <label class="f saw-blade"><span data-i18n="saw.kerf">Épaisseur de lame</span><input data-i18n-tip="tip.sawKerf" data-len id="sawKerf" type="text" inputmode="decimal" min="0" step="any"></label>
               <label class="f"><span data-i18n="saw.first">Premières coupes</span><select id="sawFirst">
                 <option value="" data-i18n="saw.firstAuto">Au mieux</option>
                 <option value="along" data-i18n="saw.firstAlong">Dans la longueur (↑)</option>
@@ -195,7 +199,7 @@
       <section class="box" aria-labelledby="h-pieces">
         <div class="phead"><h2 id="h-pieces"><span data-i18n="pieces.title">Pièces détectées</span> <span id="pcount"></span> <button type="button" class="xp-btn" aria-controls="xpPieces" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h2><button class="btn sm" id="btnAll" type="button"></button></div>
         <div class="popts">
-          <label class="f rotall" id="rotAllWrap" for="rotAll"><span class="f-xp"><span data-i18n="pieces.rotAll">Rotation de toutes les pièces</span><button type="button" class="xp-btn" aria-controls="xpRotation" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span><select id="rotAll"></select></label>
+          <label class="f rotall" id="rotAllWrap" for="rotAll"><span class="f-xp"><span data-i18n="pieces.rotAll">Rotation de toutes les pièces</span><button type="button" class="xp-btn" aria-controls="xpRotation" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span><select data-i18n-tip="tip.rotAll" id="rotAll"></select></label>
           <label class="f" id="scaleAllWrap"><span data-i18n="pieces.scaleAll">Échelle de toutes les pièces</span><span class="pcw"><input type="number" id="scaleAll" inputmode="decimal" min="1" step="any"><span class="u">%</span></span></label>
           <label class="f" id="sortWrap"><span data-i18n="pieces.sort">Trier par</span><select id="sortSel"></select></label>
         </div>
@@ -216,10 +220,10 @@
     <div class="xbar" id="exportBar" hidden>
       <div class="xbar-head"><h3 data-i18n="dl.title">Exporter</h3><button type="button" class="xp-btn" aria-controls="xpExport" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></div>
       <div class="xopts">
-          <label class="dlopt"><input type="checkbox" id="dlBoard"> <span data-i18n="dl.board">Inclure le contour du panneau dans les exports</span></label>
-          <label class="dlopt"><input type="checkbox" id="dlNumbers"> <span data-i18n="dl.numbers">Graver le numéro des pièces</span></label>
+          <label class="dlopt"><input data-i18n-tip="tip.dlBoard" type="checkbox" id="dlBoard"> <span data-i18n="dl.board">Inclure le contour du panneau dans les exports</span></label>
+          <label class="dlopt"><input data-i18n-tip="tip.dlNumbers" type="checkbox" id="dlNumbers"> <span data-i18n="dl.numbers">Graver le numéro des pièces</span></label>
           <label class="dlopt"><input type="checkbox" id="dlNames"> <span data-i18n="dl.names">Graver le nom des pièces (sous le numéro)</span></label>
-          <label class="dlopt"><input type="checkbox" id="dlPdfLayers"> <span data-i18n="dl.pdfLayers">Nom du calque sur chaque pièce dans le PDF</span></label>
+          <label class="dlopt"><input data-i18n-tip="tip.dlPdfLayers" type="checkbox" id="dlPdfLayers"> <span data-i18n="dl.pdfLayers">Nom du calque sur chaque pièce dans le PDF</span></label>
       </div>
       <div class="xp" id="xpExport" hidden>
         <p class="hint" data-i18n="dl.numbersHint">Calque « Numéros » à part, en trait simple, dans la matière de chaque pièce ; le nom s’y grave en capitales sans accents. Règle ce calque en gravure dans ton logiciel de découpe.</p>
@@ -238,8 +242,8 @@
         <h3 data-i18n="mill.tool">Fraise</h3>
         <div class="mill-types" id="millTypes" role="group" data-i18n-aria="mill.type" aria-label="Type"></div>
         <div class="mill-tool">
-          <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input data-len type="text" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
-          <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input type="number" id="millFlutes" inputmode="numeric" min="1" max="12" step="1"></label>
+          <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input data-i18n-tip="tip.millDiameter" data-len type="text" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
+          <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input data-i18n-tip="tip.millFlutes" type="number" id="millFlutes" inputmode="numeric" min="1" max="12" step="1"></label>
           <label class="f" id="millAngleField" hidden><span data-i18n="mill.angle">Angle de la pointe (°)</span><input type="number" id="millAngle" inputmode="decimal" min="1" max="179" step="any"></label>
           <label class="f" id="millEngraveField" hidden><span data-i18n="mill.engraveDepth">Profondeur de gravure (mm)</span><input data-len type="text" id="millEngraveDepth" inputmode="decimal" min="0" step="any"></label>
         </div>
@@ -254,8 +258,8 @@
       <div class="mill-grp">
         <h3><span data-i18n="mill.machine">Machine et travail</span> <button type="button" class="xp-btn" aria-controls="millSpindleHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
         <div class="g4">
-          <label class="f"><span data-i18n="mill.spindleMinYour">Vitesse mini de ta broche (tr/min)</span><input type="number" id="millSpindleMin" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
-          <label class="f"><span data-i18n="mill.spindleMaxYour">Vitesse maxi de ta broche (tr/min)</span><input type="number" id="millSpindleMax" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
+          <label class="f"><span data-i18n="mill.spindleMinYour">Vitesse mini de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMin" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
+          <label class="f"><span data-i18n="mill.spindleMaxYour">Vitesse maxi de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMax" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
         </div>
         <ul class="hint mill-spindle-help xp" id="millSpindleHint" hidden>
           <li data-i18n="mill.spindleFrom"></li>
@@ -263,8 +267,8 @@
           <li data-i18n="mill.spindleWhere"></li>
         </ul>
         <div class="g4">
-          <label class="f"><span data-i18n="mill.feedMax">Avance max (mm/min)</span><input type="number" id="millFeedMax" inputmode="numeric" min="0" step="100"></label>
-          <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-len type="text" id="millThickness" inputmode="decimal" min="0" step="any"></label>
+          <label class="f"><span data-i18n="mill.feedMax">Avance max (mm/min)</span><input data-i18n-tip="tip.millFeedMax" type="number" id="millFeedMax" inputmode="numeric" min="0" step="100"></label>
+          <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-i18n-tip="tip.millThickness" data-len type="text" id="millThickness" inputmode="decimal" min="0" step="any"></label>
         </div>
       </div>
     </section>
@@ -311,7 +315,7 @@
             <option value="diode" data-i18n="lz.kind.diode">Diode</option>
             <option value="fiber" data-i18n="lz.kind.fiber">Fibre</option>
           </select></label>
-          <label class="f"><span data-i18n="lz.watts">Puissance (W)</span><input type="number" id="lzWatts" inputmode="decimal" min="1" step="any" required></label>
+          <label class="f"><span data-i18n="lz.watts">Puissance (W)</span><input data-i18n-tip="tip.lzWatts" type="number" id="lzWatts" inputmode="decimal" min="1" step="any" required></label>
           <label class="dlopt"><input type="checkbox" id="lzTrotec"> <span data-i18n="lz.trotec">Vitesse réglée en % (pas en mm/s)</span></label>
           <div class="lz-form-buttons"><button type="submit" class="btn" data-i18n="lz.save">Enregistrer</button><button type="button" class="btn sm" id="lzCancel" data-i18n="nb.cancel">Annuler</button></div>
         </form>
@@ -352,11 +356,11 @@
       </div>
       <form class="lz-form" id="lzValForm" hidden>
         <p class="hint lz-form-title" id="lzValFor"></p>
-        <label class="f"><span data-i18n="nb.powerShort">Puissance</span><input type="number" id="lzValPower" inputmode="decimal" min="0.1" max="100" step="any" required></label>
-        <label class="f"><span data-i18n="nb.speedShort">Vitesse</span><span class="unit-pair"><input type="number" id="lzValSpeed" inputmode="decimal" min="0" step="any" required><select id="lzValSpeedUnit" aria-label="Unité de la vitesse" data-i18n-aria="nb.speedUnit"><option value="percent">%</option><option value="mmps">mm/s</option></select></span></label>
-        <label class="f"><span data-i18n="nb.frequencyShort">Fréquence</span><input type="number" id="lzValFrequency" inputmode="decimal" min="0" step="any"></label>
+        <label class="f"><span data-i18n="nb.powerShort">Puissance</span><input data-i18n-tip="tip.lzPower" type="number" id="lzValPower" inputmode="decimal" min="0.1" max="100" step="any" required></label>
+        <label class="f"><span data-i18n="nb.speedShort">Vitesse</span><span class="unit-pair"><input data-i18n-tip="tip.lzSpeed" type="number" id="lzValSpeed" inputmode="decimal" min="0" step="any" required><select id="lzValSpeedUnit" aria-label="Unité de la vitesse" data-i18n-aria="nb.speedUnit"><option value="percent">%</option><option value="mmps">mm/s</option></select></span></label>
+        <label class="f"><span data-i18n="nb.frequencyShort">Fréquence</span><input data-i18n-tip="tip.lzFrequency" type="number" id="lzValFrequency" inputmode="decimal" min="0" step="any"></label>
         <label class="f"><span data-i18n="mill.passes">Nombre de passes</span><input type="number" id="lzValPasses" inputmode="numeric" min="1" step="1"></label>
-        <label class="f"><span data-i18n="lz.zOffset">Décalage Z</span><input data-len type="text" id="lzValZ" inputmode="decimal" step="any"></label>
+        <label class="f"><span data-i18n="lz.zOffset">Décalage Z</span><input data-i18n-tip="tip.lzZ" data-len type="text" id="lzValZ" inputmode="decimal" step="any"></label>
         <div class="lz-form-buttons"><button type="submit" class="btn" data-i18n="lz.save">Enregistrer</button><button type="button" class="btn sm" id="lzValCancel" data-i18n="nb.cancel">Annuler</button></div>
       </form>
       <div class="nb-from"><button type="button" class="btn" id="btnKeepLaser" data-i18n="nb.keep">＋ Garder dans le carnet</button><span class="hint" data-i18n="nb.keepHint">Tu pourras corriger les valeurs vraiment utilisées et ajouter une note.</span></div>
@@ -468,7 +472,7 @@
           ></label>
           <label class="f" for="costLastSheet"
             ><span class="f-xp"><span data-i18n="cost.lastSheet">Dernier panneau</span><button type="button" class="xp-btn" aria-controls="xpCostLast" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span
-            ><select id="costLastSheet">
+            ><select data-i18n-tip="tip.costLastSheet" id="costLastSheet">
               <option value="full" data-i18n="cost.lastFull">Compté entier</option>
               <option value="used" data-i18n="cost.lastUsed">Seulement la partie utilisée</option>
             </select></label
@@ -485,10 +489,10 @@
           <div class="ct-rate">
             <label class="f"
               ><span id="costRateLabel" data-i18n="cost.rate">Taux horaire machine</span
-              ><input type="number" id="costRate" inputmode="decimal" min="0" step="any"
+              ><input data-i18n-tip="tip.costRate" type="number" id="costRate" inputmode="decimal" min="0" step="any"
             /></label>
             <label class="ct-check"
-              ><input type="checkbox" id="costRoundMachine" /><span data-i18n="cost.roundMachine"
+              ><input data-i18n-tip="tip.costRound" type="checkbox" id="costRoundMachine" /><span data-i18n="cost.roundMachine"
                 >Compter toute heure machine commencée</span
               ></label
             >
@@ -496,17 +500,17 @@
           <div class="ct-rate">
             <label class="f"
               ><span id="costLaborRateLabel" data-i18n="cost.laborRate">Taux horaire main-d’œuvre</span
-              ><input type="number" id="costLaborRate" inputmode="decimal" min="0" step="any"
+              ><input data-i18n-tip="tip.costLaborRate" type="number" id="costLaborRate" inputmode="decimal" min="0" step="any"
             /></label>
             <label class="ct-check"
-              ><input type="checkbox" id="costRoundLabor" /><span data-i18n="cost.roundLabor"
+              ><input data-i18n-tip="tip.costRound" type="checkbox" id="costRoundLabor" /><span data-i18n="cost.roundLabor"
                 >Compter toute heure de main-d’œuvre commencée</span
               ></label
             >
           </div>
           <label class="f" for="costPrep"
             ><span class="f-xp"><span data-i18n="cost.prep">Temps de préparation (min)</span><button type="button" class="xp-btn" aria-controls="costPrepHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></span
-            ><input type="number" id="costPrep" inputmode="numeric" min="0" step="1" aria-describedby="costPrepHint"
+            ><input data-i18n-tip="tip.costPrep" type="number" id="costPrep" inputmode="numeric" min="0" step="1" aria-describedby="costPrepHint"
           /></label>
         </div>
         <p class="hint xp" id="costPrepHint" hidden data-i18n="cost.prepHint"></p>
@@ -546,7 +550,7 @@
           /></label>
           <label class="f"
             ><span data-i18n="lib.millMaterial">Matière pour le fraisage</span
-            ><select id="libMill"></select
+            ><select data-i18n-tip="tip.libMill" id="libMill"></select
           ></label>
           <label class="f"
             ><span data-i18n="nb.thickness">Épaisseur ({u})</span
@@ -562,7 +566,7 @@
           /></label>
           <label class="f"
             ><span id="libPriceLabel" data-i18n="lib.price">Prix du panneau</span
-            ><input type="number" id="libPrice" inputmode="decimal" min="0" step="any"
+            ><input data-i18n-tip="tip.libPrice" type="number" id="libPrice" inputmode="decimal" min="0" step="any"
           /></label>
         </div>
         <div class="nb-save">
@@ -738,6 +742,13 @@
       <ol class="news" id="newsList"></ol>
     </div>
   </div>
+</div>
+
+<div class="banner move-banner" id="moveBanner" hidden role="status">
+  <span id="moveText"></span>
+  <button class="btn sm" id="moveGo" type="button" data-i18n="move.go">Emporter mes données</button>
+  <a class="btn sm" id="moveOpen" target="_blank" rel="noopener" data-i18n="move.open" hidden>Ouvrir la nouvelle adresse</a>
+  <button class="btn sm" id="moveSave" type="button" data-i18n="move.save" hidden>Enregistrer mon profil</button>
 </div>
 
 <div class="banner" id="updBanner" hidden role="status">

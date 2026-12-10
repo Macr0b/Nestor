@@ -19,7 +19,13 @@ import { renderAll } from "./ui/render-all.js";
 import { bindResultView } from "./ui/result-view.js";
 import { bindPartHover } from "./ui/part-hover.js";
 import { bindSettingsDialog } from "./ui/settings-dialog.js";
-import { bindProfilePanel, showLoadedProfile } from "./ui/profile-panel.js";
+import {
+  bindProfilePanel,
+  deviceProfileText,
+  openReceivedProfile,
+  saveProfileNow,
+  showLoadedProfile
+} from "./ui/profile-panel.js";
 import { loadExportTotal } from "./ui/export-total.js";
 import { bindProjectsDialog } from "./ui/projects-dialog.js";
 import { bindShortcuts } from "./ui/shortcuts.js";
@@ -29,8 +35,10 @@ import { bindKitBox } from "./ui/kit-box.js";
 import { bindFoldBlocks } from "./ui/fold-blocks.js";
 import { bindExplanations } from "./ui/explain.js";
 import { bindQuickInput } from "./ui/quick-input.js";
+import { bindFieldFormulas } from "./ui/field-formulas.js";
 import { bindUndo, resetHistory } from "./ui/undo.js";
 import { bindSharePanel } from "./ui/share-panel.js";
+import { bindMoveNotice } from "./ui/move-notice.js";
 import { bindTabs } from "./ui/tabs.js";
 import { bindUpdates } from "./ui/updates.js";
 import { APP_VERSION } from "./version.js";
@@ -57,6 +65,7 @@ async function start() {
   bindFoldBlocks();
   bindExplanations();
   bindQuickInput();
+  bindFieldFormulas();
   bindUndo();
   bindSharePanel();
   bindInstall();
@@ -79,6 +88,8 @@ async function start() {
   refreshCostTab();
   refreshInstallButton();
   showLoadedProfile();
+  // déménagement : emporter les données de l'ancienne adresse, ou les recevoir à la nouvelle
+  bindMoveNotice(deviceProfileText, saveProfileNow, openReceivedProfile);
   // point de départ d'Annuler : le projet tel qu'il s'ouvre
   resetHistory();
   const versionLabel = document.getElementById("cartVer");

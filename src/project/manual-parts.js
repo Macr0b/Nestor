@@ -1,32 +1,21 @@
 /* Nestor — Copyright 2026 Robin Philippe (Macr0b) — Licence Nestor 1.0 (voir LICENSE). Nom et logos réservés (voir TRADEMARK.md). */
-/* Pièces saisies à la main : rectangles de longueur × largeur, et lignes collées depuis un tableur.
+/* Pièces saisies à la main : formes (rectangle, cercle, anneau…) et lignes collées depuis un tableur (rectangles).
    La longueur suit la flèche ↑ des panneaux (hauteur de la pièce), la largeur la flèche → (sa largeur). */
 
 import { parseLength } from "../util/units.js";
+import { scalePaths, shapeGeometry } from "./manual-shapes.js";
 
 const MAX_MANUAL_QTY = 100000;
 
-function rectanglePaths(width, length) {
-  return [
-    {
-      closed: true,
-      layer: "",
-      color: "",
-      pts: [
-        [0, 0],
-        [width, 0],
-        [width, length],
-        [0, length]
-      ]
-    }
-  ];
-}
-
-/* Nouvelle pièce : { name, length, width, qty, fixed } en mm. Rend null si une cote manque ou est nulle. */
+/* Nouvelle pièce : { name, length, width, qty, fixed } en mm, et une forme (shape : voir manual-shapes.js ;
+   rectangle par défaut, avec radius, hole, sides, right selon la forme). Rend null si une cote manque ou est nulle,
+   ou { error } si la forme est impossible (trou trop grand, nombre de côtés). */
 export function newManualPart(entry) {
-  const length = Number(entry.length),
-    width = Number(entry.width);
-  if (!(length > 0) || !(width > 0) || !isFinite(length) || !isFinite(width)) return null;
+  const geometry = shapeGeometry(
+    Object.assign({ kind: "rect" }, entry.shape, { length: entry.length, width: entry.width })
+  );
+  if (geometry.error === "size") return null;
+  if (geometry.error) return { error: geometry.error };
   const qty = Math.floor(Number(entry.qty));
   return {
     name: String(entry.name || "")
@@ -37,18 +26,18 @@ export function newManualPart(entry) {
     qty: qty >= 0 && qty <= MAX_MANUAL_QTY ? qty : 1,
     rot: !entry.fixed,
     manual: true,
-    w: width,
-    h: length,
-    paths: rectanglePaths(width, length)
+    w: geometry.w,
+    h: geometry.h,
+    paths: geometry.paths
   };
 }
 
-/* Nouvelles cotes d'une pièce saisie (avant l'échelle de la pièce). */
+/* Nouvelles cotes d'une pièce saisie (avant l'échelle de la pièce) : sa forme est étirée à la nouvelle taille. */
 export function resizeManualPart(part, width, length) {
   if (!(width > 0) || !(length > 0) || !isFinite(width) || !isFinite(length)) return false;
+  part.paths = scalePaths(part.paths, part.w, part.h, width, length);
   part.w = width;
   part.h = length;
-  part.paths = rectanglePaths(width, length);
   // la copie mise à l'échelle est à refaire
   part._eff = null;
   part._effK = null;

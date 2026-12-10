@@ -3,6 +3,7 @@
 
 import { languageLocale, translate } from "../i18n/i18n.js";
 import { refreshPartHover } from "./part-hover.js";
+import { tipPartRows } from "./row-tips.js";
 import { resizeManualPart } from "../project/manual-parts.js";
 import { isNamedLayer, partDisplayName, partScale, rotationChoice, rotationFromChoice } from "../project/parts.js";
 import { turnPart } from "../project/turn-part.js";
@@ -239,6 +240,7 @@ export function renderPartsList() {
   updateSelectionCount();
   markUnplacedParts();
   refreshPartHover();
+  tipPartRows(byId("types"));
 }
 
 /* Mode de quantité d'une pièce : [Nombre fixe | Remplir au maximum] ou les menus du remplissage (caché pour une

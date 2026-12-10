@@ -19,6 +19,7 @@ import {
   setAutoBackup,
   startAutoBackup
 } from "../project/profile-store.js";
+import { listProjects } from "../project/projects-store.js";
 import { byId } from "../util/dom.js";
 import { closeModal, openModal } from "./modal.js";
 import { keepUnsavedProject, refreshProjectList, unsavedProject } from "./projects-dialog.js";
@@ -87,7 +88,8 @@ async function changeFolder() {
   }
 }
 
-async function showPreview(profile, name, handle) {
+/* mode : « add » (par défaut) ou « replace » déjà confirmé (arrivée d'un déménagement sur une adresse vide). */
+async function showPreview(profile, name, handle, mode) {
   var s = profileSummary(profile),
     current = await backupFolder();
   pending = { profile: profile, name: name, handle: handle || null };
@@ -96,7 +98,7 @@ async function showPreview(profile, name, handle) {
   byId("profSummary").textContent =
     translate("prof.summary", { p: s.projects, m: s.materials, n: s.notes, l: s.machines }) +
     (profile.savedAt ? " · " + translate("prof.when", { d: formatDate(profile.savedAt) }) : "");
-  byId("profPreview").querySelector('[value="add"]').checked = true;
+  byId("profPreview").querySelector(mode === "replace" ? '[value="replace"]' : '[value="add"]').checked = true;
   // trouvé dans un dossier qui n'est pas encore celui des sauvegardes : proposer d'y continuer
   var adopt = !!handle && !(current && current.name === handle.name);
   byId("profAdoptRow").hidden = !adopt;
@@ -106,6 +108,7 @@ async function showPreview(profile, name, handle) {
   byId("profApply").classList.remove("confirm");
   byId("profPreview").hidden = false;
   byId("profFound").hidden = true;
+  replaceArmed = mode === "replace";
   message("");
   byId("profApply").focus();
 }
@@ -192,6 +195,32 @@ function closeProfileDialog() {
 
 /* Au démarrage, une fois la langue chargée : un profil vient d'être chargé (l'appli a été rechargée), on le dit
    là où il a été chargé. */
+/* Déménagement : profil de cet appareil en texte, enregistrer en fichier, ouvrir un profil reçu. */
+export function deviceProfileText() {
+  return profileText(unsavedProject());
+}
+
+export function saveProfileNow() {
+  openProfileDialog();
+  return saveProfile();
+}
+
+/* Données arrivées de l'ancienne adresse. Ici encore vierge (aucun projet) : tout reprendre, réglages compris
+   (langue, unités, thème…), en un clic. Sinon, comme un profil ouvert à la main : ajouter, ou tout remplacer. */
+export async function openReceivedProfile(text) {
+  openProfileDialog();
+  var profile;
+  try {
+    profile = readProfile(text);
+  } catch (e) {
+    return message(translate("prof.bad"));
+  }
+  var mine = await listProjects().catch(function () {
+    return [];
+  });
+  return showPreview(profile, translate("move.fromOld"), null, mine.length ? "add" : "replace");
+}
+
 export function showLoadedProfile() {
   if (profileLoadedMessage()) openProfileDialog();
 }

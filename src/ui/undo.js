@@ -13,6 +13,8 @@ import { renderAll } from "./render-all.js";
 const history = createHistory();
 let restoring = false;
 let checkTimer = null;
+// vérification en attente : [groupe, fin de saisie]
+let pending = null;
 
 function photo() {
   return takePhoto(state, exportOptions);
@@ -24,9 +26,9 @@ export function resetHistory() {
 }
 
 /* Garde une étape si le projet a changé depuis la dernière photo. */
-export function noteChange(group) {
+export function noteChange(group, closing) {
   if (restoring) return false;
-  return history.record(photo(), group || null, Date.now());
+  return history.record(photo(), group || null, Date.now(), !!closing);
 }
 
 function restore(target) {
@@ -47,7 +49,9 @@ function restore(target) {
 // une modification pas encore notée (vérification en attente) est d'abord gardée : elle passe avant
 function flushPending() {
   clearTimeout(checkTimer);
-  noteChange(null);
+  const args = pending || [null, false];
+  pending = null;
+  noteChange(args[0], args[1]);
 }
 
 export function undo() {
@@ -69,15 +73,27 @@ function groupOf(target) {
   return row && key ? row.dataset.i + ":" + key : null;
 }
 
+// champ où l'on tape (texte, nombre), pas une case ni une liste
+function typing(target) {
+  return !!target && target.tagName === "INPUT" && (target.type === "text" || target.type === "number");
+}
+
 export function bindUndo() {
   ["input", "change", "click", "drop"].forEach(function (type) {
     document.addEventListener(type, function (e) {
-      // les frappes gardent leur groupe ; un clic ou un choix est une étape à lui seul
-      const group = type === "input" ? groupOf(e.target) : null;
+      // les frappes gardent leur groupe, et la fin de saisie d'un champ texte (son calcul fait) les rejoint ;
+      // un clic ou un choix est une étape à lui seul
+      const closing = type === "change" && typing(e.target);
+      const group = type === "input" || closing ? groupOf(e.target) : null;
       clearTimeout(checkTimer);
-      checkTimer = setTimeout(function () {
-        noteChange(group);
-      }, 0);
+      pending = [group, closing];
+      checkTimer = setTimeout(flushPending, 0);
     });
+  });
+  // entrer dans un champ : le champ quitté est d'abord noté, puis ce qu'on tape ici est une nouvelle étape
+  document.addEventListener("focusin", function (e) {
+    if (!typing(e.target)) return;
+    if (pending) flushPending();
+    history.cut();
   });
 }

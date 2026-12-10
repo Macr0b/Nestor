@@ -12,6 +12,8 @@ import { selectTab } from "./tabs.js";
 const ICONS = {
   play: '<path d="M8 5v14l11-7z"/>',
   import: '<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
+  shapes:
+    '<circle cx="7.5" cy="7.5" r="4"/><path d="M17 3.5l4 7h-8z"/><rect x="4" y="14" width="7" height="7"/><path d="M17.5 13l4 4-4 4-4-4z"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
