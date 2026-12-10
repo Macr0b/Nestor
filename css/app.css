@@ -211,8 +211,11 @@ button:focus-visible,
   font-weight: 600;
   white-space: nowrap;
 }
-.btn:hover {
-  border-color: var(--accent);
+/* survol seulement avec une souris : au doigt, il resterait affiché après le toucher */
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--accent);
+  }
 }
 .btn.primary {
   background: var(--accent);
@@ -509,9 +512,11 @@ button:focus-visible,
   color: var(--muted);
   cursor: pointer;
 }
-.fold-btn:hover {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+@media (hover: hover) {
+  .fold-btn:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
 }
 .fold-btn svg {
   width: 20px;
@@ -770,8 +775,10 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   background: var(--line);
   transition: transform 0.1s;
 }
-.origin button:hover span {
-  background: var(--muted);
+@media (hover: hover) {
+  .origin button:hover span {
+    background: var(--muted);
+  }
 }
 .origin button[aria-checked="true"] span {
   width: 14px;
@@ -1114,8 +1121,10 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   opacity: 0.35;
   cursor: default;
 }
-.mini:hover:not(:disabled) {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .mini:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
 }
 .stat .bd {
   font-size: 12px;
@@ -1156,8 +1165,10 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   font-size: 13px;
   cursor: pointer;
 }
-.chips button:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .chips button:hover {
+    border-color: var(--accent);
+  }
 }
 .chips button[aria-pressed="true"] {
   background: var(--accent);
@@ -1381,8 +1392,10 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   font-size: 12px;
   line-height: 1;
 }
-.pname-toggle:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .pname-toggle:hover {
+    color: var(--ink);
+  }
 }
 .pname {
   grid-column: 2 / -1;
@@ -1502,11 +1515,17 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
   cursor: pointer;
   flex: none;
 }
-.xp-btn:hover,
 .xp-btn[aria-expanded="true"] {
   color: var(--surface);
   background: var(--accent);
   border-color: var(--accent);
+}
+@media (hover: hover) {
+  .xp-btn:hover {
+    color: var(--surface);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
 }
 .f-xp {
   display: flex;

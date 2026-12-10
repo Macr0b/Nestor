@@ -38,6 +38,7 @@ import { bindQuickInput } from "./ui/quick-input.js";
 import { bindFieldFormulas } from "./ui/field-formulas.js";
 import { bindUndo, resetHistory } from "./ui/undo.js";
 import { bindSharePanel } from "./ui/share-panel.js";
+import { isMobileDevice, relaxFileTypes } from "./ui/file-accept.js";
 import { bindMoveNotice } from "./ui/move-notice.js";
 import { bindTabs } from "./ui/tabs.js";
 import { bindUpdates } from "./ui/updates.js";
@@ -90,6 +91,8 @@ async function start() {
   showLoadedProfile();
   // déménagement : emporter les données de l'ancienne adresse, ou les recevoir à la nouvelle
   bindMoveNotice(deviceProfileText, saveProfileNow, openReceivedProfile);
+  // téléphone : nos fichiers (.nestorprofil, .nestor) choisissables dans le sélecteur
+  relaxFileTypes(document, isMobileDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints));
   // point de départ d'Annuler : le projet tel qu'il s'ouvre
   resetHistory();
   const versionLabel = document.getElementById("cartVer");

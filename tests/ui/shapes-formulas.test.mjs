@@ -274,14 +274,97 @@ describe("Formes, calculs gardés, bulles d'aide", { skip }, () => {
     assert.doesNotMatch(await page.textContent("#newsList"), /rn\.|news\./);
     // les versions sans contenu propre sont regroupées sous un seul titre
     assert.ok((await page.$$eval("#newsList .nv", (v) => v.map((x) => x.textContent))).includes("1.0.1 – 1.0.4"));
-    // en arabe : même structure, sans clé brute
+    // en arabe : les trois catégories traduites, sans clé brute
     await page.selectOption("#langSel", "ar");
     await page.waitForFunction(() => document.documentElement.dir === "rtl");
-    assert.deepEqual(await page.$$eval("#newsList > li:first-child .ntag", (v) => v.map((t) => t.textContent)), [
-      "تحسين"
+    assert.deepEqual(await page.$$eval("#newsList .ntag", (v) => [...new Set(v.map((t) => t.textContent))].sort()), [
+      "إصلاح",
+      "تحسين",
+      "جديد"
     ]);
     assert.doesNotMatch(await page.textContent("#newsList"), /rn\.|news\./);
     assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
+  test("au doigt, un « ? » touché pour fermer ne reste pas en bleu ; à la souris, le survol l'éclaire toujours", async () => {
+    const accent = async (page) =>
+      page.$eval("#exportBar .xp-btn", (b) => getComputedStyle(b).backgroundColor === getComputedStyle(b).borderColor);
+    // téléphone : écran tactile, pas de survol
+    const ctx = await browser.newContext({
+      locale: "fr-FR",
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      serviceWorkers: "block"
+    });
+    const phone = await ctx.newPage();
+    await phone.goto(base);
+    await phone.waitForSelector(".sheet", { timeout: 20000 });
+    await phone.locator("#exportBar .xp-btn").scrollIntoViewIfNeeded();
+    await phone.tap("#exportBar .xp-btn");
+    assert.equal(await phone.getAttribute("#exportBar .xp-btn", "aria-expanded"), "true");
+    assert.equal(await accent(phone), true, "ouvert : bleu");
+    await phone.tap("#exportBar .xp-btn");
+    assert.equal(await phone.getAttribute("#exportBar .xp-btn", "aria-expanded"), "false");
+    // sur iPhone, le bouton touché reste « survolé » : on le reproduit en forçant l'état de survol
+    const cdp = await ctx.newCDPSession(phone);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#exportBar .xp-btn" });
+    await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["hover"] });
+    assert.equal(await phone.$eval("#exportBar .xp-btn", (b) => b.matches(":hover")), true);
+    assert.equal(await accent(phone), false, "refermé : plus bleu, même encore « survolé » sous le doigt");
+    await ctx.close();
+    // ordinateur : le survol reste visible
+    const page = await open();
+    await page.hover("#exportBar .xp-btn");
+    assert.equal(await accent(page), true);
+    await page.context().close();
+  });
+  test("téléphone : profil et projet choisissables dans le sélecteur de fichiers (filtre retiré), puis lus", async () => {
+    const ctx = await browser.newContext({
+      locale: "fr-FR",
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1",
+      serviceWorkers: "block"
+    });
+    const phone = await ctx.newPage();
+    phone.errors = [];
+    phone.on("pageerror", (e) => phone.errors.push(e.message));
+    await phone.goto(base);
+    await phone.waitForSelector(".sheet", { timeout: 20000 });
+    assert.equal(await phone.getAttribute("#profFile", "accept"), null);
+    assert.equal(await phone.getAttribute("#projFile", "accept"), null);
+    // les fichiers .json (carnet, matières) gardent leur filtre : iOS les connaît
+    assert.equal(await phone.getAttribute("#nbImport", "accept"), ".json,application/json");
+    // un profil choisi est bien lu
+    await phone.click("#btnProfile");
+    const text = await phone.evaluate(async () => (await import("./src/ui/profile-panel.js")).deviceProfileText());
+    await phone.setInputFiles("#profFile", {
+      name: "Profil Nestor 2026-12-11.nestorprofil",
+      mimeType: "",
+      buffer: Buffer.from(text)
+    });
+    await phone.waitForSelector("#profPreview:not([hidden])", { timeout: 10000 });
+    // un fichier qui n'est pas un profil est refusé avec un message, sans planter
+    await phone.click("#profCancel");
+    await phone.setInputFiles("#profFile", {
+      name: "photo.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("pas un profil")
+    });
+    await phone.waitForFunction(() => /profil/i.test(document.getElementById("profMsg")?.textContent || ""));
+    assert.equal(await phone.isVisible("#profPreview"), false);
+    assert.deepEqual(phone.errors, []);
+    await ctx.close();
+    // ordinateur : le filtre reste
+    const page = await open();
+    assert.equal(await page.getAttribute("#profFile", "accept"), ".nestorprofil,application/json");
+    assert.equal(await page.getAttribute("#projFile", "accept"), ".nestor,.json,application/json");
     await page.context().close();
   });
 });

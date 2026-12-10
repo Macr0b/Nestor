@@ -23,8 +23,11 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.tabs [role="tab"]:hover {
-  color: var(--ink);
+/* survol seulement avec une souris : au doigt, il resterait affiché après le toucher */
+@media (hover: hover) {
+  .tabs [role="tab"]:hover {
+    color: var(--ink);
+  }
 }
 .tabs [role="tab"][aria-selected="true"] {
   color: var(--accent);

@@ -63,8 +63,11 @@
   gap: 4px;
   text-align: center;
 }
-.mill-types button:hover {
-  border-color: var(--accent);
+/* survol seulement avec une souris : au doigt, il resterait affiché après le toucher */
+@media (hover: hover) {
+  .mill-types button:hover {
+    border-color: var(--accent);
+  }
 }
 .mill-types button[aria-pressed="true"] {
   border-color: var(--accent);
@@ -108,8 +111,10 @@
   gap: 4px;
   align-content: start;
 }
-.mill-families button:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .mill-families button:hover {
+    border-color: var(--accent);
+  }
 }
 .mill-families button[aria-pressed="true"] {
   border-color: var(--accent);
@@ -189,8 +194,10 @@
   color: var(--ink);
   cursor: pointer;
 }
-.mill-chips button:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .mill-chips button:hover {
+    border-color: var(--accent);
+  }
 }
 .mill-chips button[aria-pressed="true"] {
   background: var(--accent);

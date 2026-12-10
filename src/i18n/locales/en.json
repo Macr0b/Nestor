@@ -10,6 +10,8 @@
   "rn.cat.n": "New",
   "rn.cat.a": "Improved",
   "rn.cat.c": "Fixed",
+  "rn.11014.1": "With a finger, a tapped button no longer stays highlighted (a closed “?” stayed blue)",
+  "rn.11014.2": "On phones, profile and project files were greyed out when opening them; they can now be picked",
   "rn.11013.1": "What’s new sorted by category (new, improved, fixed), and the whole history rewritten to be easier to read",
   "rn.11012.1": "New, shorter address: nestor.rophistudio.fr",
   "rn.11012.2": "At the old address, a banner offers to bring your data along in one click",

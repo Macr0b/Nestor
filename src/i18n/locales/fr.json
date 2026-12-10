@@ -10,6 +10,8 @@
   "rn.cat.n": "Nouveau",
   "rn.cat.a": "Amélioré",
   "rn.cat.c": "Corrigé",
+  "rn.11014.1": "Au doigt, un bouton touché ne reste plus en surbrillance (un « ? » refermé restait bleu)",
+  "rn.11014.2": "Sur téléphone, les fichiers de profil et de projet étaient grisés au moment de les ouvrir ; ils se choisissent maintenant",
   "rn.11013.1": "Nouveautés rangées par catégorie (nouveau, amélioré, corrigé), et tout l’historique réécrit pour être plus lisible",
   "rn.11012.1": "Nouvelle adresse, plus courte : nestor.rophistudio.fr",
   "rn.11012.2": "À l’ancienne adresse, un bandeau propose d’emporter tes données en un clic",

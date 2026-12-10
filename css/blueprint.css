@@ -127,10 +127,13 @@ body {
   all: unset;
   cursor: pointer;
 }
-.cartouche .cart-name:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+/* survol seulement avec une souris : au doigt, il resterait affiché après le toucher */
+@media (hover: hover) {
+  .cartouche .cart-name:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
 }
 .cartouche .cart-name:focus-visible {
   outline: 2px solid var(--accent);
@@ -142,8 +145,10 @@ body {
   text-decoration-color: var(--bp-faint);
   text-underline-offset: 2px;
 }
-.cartouche a.cart-link:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .cartouche a.cart-link:hover {
+    color: var(--accent);
+  }
 }
 .cartouche small {
   display: block;

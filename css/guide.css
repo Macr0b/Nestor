@@ -47,8 +47,11 @@
   text-align: start;
   cursor: pointer;
 }
-.guide-item:hover {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+/* survol seulement avec une souris : au doigt, il resterait affiché après le toucher */
+@media (hover: hover) {
+  .guide-item:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
 }
 .guide-item[aria-current="page"] {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -140,9 +143,11 @@
   cursor: pointer;
   flex: none;
 }
-.help-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+@media (hover: hover) {
+  .help-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 /* élément désigné par « Me montrer dans l'appli » */
 .guide-flash {
