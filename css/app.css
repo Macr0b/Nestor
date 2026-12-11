@@ -1148,6 +1148,15 @@ section.box.folded > :not(.fold-head):not(.fold-sum) {
 .gap-tool .linkbtn::before {
   content: none;
 }
+/* champ trop juste pour la fraise : le lien qui met le minimum ressort, de la couleur de l'alerte */
+.gap-tool .linkbtn.suggest {
+  color: var(--warn, #c97a1e);
+  background: color-mix(in srgb, var(--warn, #c97a1e) 16%, transparent);
+  box-shadow: 0 0 0 1px var(--warn, #c97a1e);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-inline-start: -6px;
+}
 
 /* boutons à bascule (Carnet, Saisir à la main…) */
 .chips {

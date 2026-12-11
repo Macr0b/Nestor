@@ -8,7 +8,9 @@ import {
   isOffcutPanel,
   markHandSized,
   materialPanelIndex,
-  restoreMaterialFormat
+  offMaterialFormat,
+  restoreMaterialFormat,
+  setMaterialFormat
 } from "../../src/project/material-panels.js";
 import { cleanSnapshot } from "../../src/project/project-snapshot.js";
 
@@ -16,6 +18,37 @@ const CP = { L: 2000, W: 1000 };
 const MDF = { L: 2800, W: 2070 };
 
 describe("format de la matière sur les panneaux", () => {
+  test("« Au format de la matière » sur une chute ou un panneau acheté : taille prise, rôle, stock et repère gardés", () => {
+    const offcut = { L: 900, W: 300, qty: 1, origin: "tr" },
+      bought = { L: 2000, W: 600, qty: "", bought: true };
+    assert.equal(offMaterialFormat(offcut, CP), true);
+    assert.equal(setMaterialFormat(offcut, CP), true);
+    assert.deepEqual(offcut, { L: 2000, W: 1000, qty: 1, origin: "tr" });
+    // déjà au format : rien à proposer, rien ne change
+    assert.equal(offMaterialFormat(offcut, CP), false);
+    assert.equal(setMaterialFormat(offcut, CP), false);
+    // une seule des deux tailles diffère : proposé quand même
+    assert.equal(offMaterialFormat(bought, CP), true);
+    assert.equal(setMaterialFormat(bought, CP), true);
+    assert.deepEqual(bought, { L: 2000, W: 1000, qty: "", bought: true });
+    // tourné d'un quart (côtés inversés) : ce n'est pas le format de la ligne, proposé
+    assert.equal(offMaterialFormat({ L: 1000, W: 2000 }, CP), true);
+  });
+
+  test("« Au format de la matière » : rien sans matière, sans format ou sur la ligne de la matière", () => {
+    const row = { L: 900, W: 300 };
+    for (const item of [null, undefined, {}, { L: 2000 }, { L: 0, W: 1000 }, { L: 2000, W: -1 }]) {
+      assert.equal(offMaterialFormat(row, item), false);
+      assert.equal(setMaterialFormat(row, item), false);
+    }
+    assert.equal(offMaterialFormat(null, CP), false);
+    assert.deepEqual(row, { L: 900, W: 300 });
+    // la ligne de la matière passe par « restoreMaterialFormat » (elle garde son lien et sa taille à la main)
+    const linked = { L: 900, W: 300, fromMaterial: true, handSized: true };
+    assert.equal(setMaterialFormat(linked, CP), false);
+    assert.deepEqual([linked.L, linked.W], [900, 300]);
+  });
+
   test("une seule ligne : elle prend le format et suit la matière, stock et repère gardés", () => {
     const panels = [{ L: 2500, W: 1200, qty: 3, origin: "bl" }];
     assert.equal(applyMaterialFormat(panels, CP), true);
@@ -64,7 +97,7 @@ describe("format de la matière sur les panneaux", () => {
     assert.equal(isOffcutPanel(panels, 9), false);
   });
 
-  test("taille changée à la main : gardée même si la matière est choisie de nouveau ; « Remettre le format »", () => {
+  test("taille changée à la main : gardée même si la matière est choisie de nouveau ; « Au format de la matière »", () => {
     const panels = [{ L: 2000, W: 1000, qty: "", fromMaterial: true }];
     panels[0].L = 1500;
     markHandSized(panels[0]);

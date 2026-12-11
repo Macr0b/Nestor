@@ -58,7 +58,7 @@ export function markHandSized(panel) {
   if (panel && panel.fromMaterial) panel.handSized = true;
 }
 
-/* « Remettre le format » : la ligne de la matière reprend son format. Rend true si la liste a changé. */
+/* « Au format de la matière » sur la ligne de la matière (retaillée à la main) : elle reprend son format. Rend true si la liste a changé. */
 export function restoreMaterialFormat(panels, item) {
   var linked = panels[materialPanelIndex(panels)];
   if (!linked || !linked.handSized) return false;
@@ -82,4 +82,18 @@ export function insertOffcut(panels) {
     at = index >= 0 ? index : panels.length;
   panels.splice(at, 0, withOrigin({ L: model.L, W: model.W, qty: index >= 0 ? 1 : "" }, model));
   return at;
+}
+
+/* Une autre ligne (chute, panneau acheté) n'a pas le format de la matière : le lien « Au format de la matière » s'affiche. */
+export function offMaterialFormat(panel, item) {
+  return !!panel && !!item && item.L > 0 && item.W > 0 && (panel.L !== item.L || panel.W !== item.W);
+}
+
+/* « Au format de la matière » sur une autre ligne : elle prend sa taille, garde son rôle et son stock.
+   Rend true si la ligne a changé. */
+export function setMaterialFormat(panel, item) {
+  if (!offMaterialFormat(panel, item) || panel.fromMaterial) return false;
+  panel.L = item.L;
+  panel.W = item.W;
+  return true;
 }

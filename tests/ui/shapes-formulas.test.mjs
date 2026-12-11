@@ -367,4 +367,90 @@ describe("Formes, calculs gardés, bulles d'aide", { skip }, () => {
     assert.equal(await page.getAttribute("#projFile", "accept"), ".nestor,.json,application/json");
     await page.context().close();
   });
+  test("espace trop juste pour la fraise : le lien « Espace minimal » ressort ; un clic met le minimum et l'éteint", async () => {
+    const page = await open();
+    const lit = (id) => page.$eval(id, (b) => b.classList.contains("suggest"));
+    await page.fill("#sM", "10");
+    await page.press("#sM", "Tab");
+    await page.fill("#sG", "2");
+    await page.press("#sG", "Tab");
+    await page.waitForSelector("#sG.under-min");
+    assert.equal(await lit("#btnGapFromTool"), true);
+    assert.equal(await lit("#btnMarginFromTool"), false, "la marge, elle, est bonne");
+    await page.click("#btnGapFromTool");
+    assert.equal(await page.$eval("#sG", (e) => e.classList.contains("under-min")), false);
+    assert.equal(await lit("#btnGapFromTool"), false);
+    // la marge aussi
+    await page.fill("#sM", "1");
+    await page.press("#sM", "Tab");
+    assert.equal(await lit("#btnMarginFromTool"), true);
+    await page.click("#btnMarginFromTool");
+    assert.equal(await lit("#btnMarginFromTool"), false);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
+
+  test("matière choisie : « Au format de la matière » sur une chute ou un panneau acheté hors format, pas sur une ligne figée", async () => {
+    const page = await open();
+    const tag = (i) => page.textContent(`.pnl[data-i="${i}"] .pnl-tag:not(.pnl-locked)`);
+    const link = (i) => `.pnl[data-i="${i}"] [data-act="reformat"]`;
+    const size = async (i) => [await page.inputValue(`#pl${i}-L`), await page.inputValue(`#pl${i}-W`)];
+    await page.click("#tabMaterials");
+    await page.click("#btnLibNew");
+    await page.fill("#libName", "CP peuplier");
+    await page.fill("#libThickness", "18");
+    await page.fill("#libL", "2500");
+    await page.fill("#libW", "1220");
+    await page.click("#libForm [type=submit]");
+    await page.click("#tabNest");
+    await page.selectOption("#nestMaterial", { label: "CP peuplier 18 mm — 2 500 × 1 220" });
+    assert.equal(await page.locator('[data-act="reformat"]').count(), 0, "ligne de la matière au format : rien");
+    // panneau acheté : au format pour commencer, rien ; plus court, le lien paraît aussitôt (en cours de frappe)
+    await page.click("#btnAddBought");
+    assert.deepEqual(await size(1), ["2500", "1220"]);
+    assert.equal(await page.locator(link(1)).count(), 0);
+    await page.fill("#pl1-L", "1800");
+    assert.match(await tag(1), /Panneau acheté.* · ↺ Au format de la matière \(2\s?500 × 1\s?220\)/);
+    // remis à la main au format : le lien s'en va
+    await page.fill("#pl1-L", "2500");
+    assert.equal(await page.locator(link(1)).count(), 0);
+    await page.fill("#pl1-L", "1800");
+    await page.fill('.pnl[data-i="1"] [data-k=qty]', "4");
+    await page.click(link(1));
+    assert.deepEqual(await size(1), ["2500", "1220"]);
+    assert.equal(await page.inputValue('.pnl[data-i="1"] [data-k=qty]'), "4", "stock gardé");
+    assert.match(await tag(1), /Panneau acheté/, "toujours un panneau acheté");
+    assert.equal(await page.locator(link(1)).count(), 0);
+    // chute (placée devant) : retaillée, le lien paraît ; un clic la met au format, elle reste une chute
+    await page.click("#btnAddPanel");
+    await page.fill("#pl0-L", "900");
+    await page.fill("#pl0-W", "300");
+    assert.match(await tag(0), /Chute.* · ↺ Au format de la matière/);
+    await page.click(link(0));
+    assert.deepEqual(await size(0), ["2500", "1220"]);
+    assert.match(await tag(0), /^Chute/);
+    // gardé après un rechargement
+    await idle(page);
+    await page.reload();
+    await idle(page);
+    assert.deepEqual(await size(0), ["2500", "1220"]);
+    // chute hors format figée (pièces posées dessus) : sa taille ne bouge plus, pas de lien
+    await page.fill("#pl0-L", "1200");
+    await page.fill("#pl0-W", "800");
+    await idle(page);
+    assert.equal(await page.locator(link(0)).count(), 1);
+    await page.click('[data-lock="0"]');
+    await idle(page);
+    assert.ok(await page.isDisabled("#pl0-L"));
+    assert.equal(await page.locator(link(0)).count(), 0, "ligne figée : pas de lien");
+    // en anglais, avec le format
+    await page.click('[data-lock="0"]');
+    await idle(page);
+    await page.click("#btnSettings");
+    await page.selectOption("#langSel", "en");
+    await page.click("#btnCloseSet");
+    assert.match(await tag(0), /↺ To the material format \(2,500 × 1,220\)/);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
 });

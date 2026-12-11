@@ -1365,7 +1365,7 @@ describe("Interface", { skip }, () => {
     await page.fill("#pl0-W", "1220");
     assert.match(
       await page.textContent('.pnl[data-i="0"] .pnl-tag'),
-      /Format de la matière : CP bouleau.* · taille changée à la main \(prix au prorata\) Remettre le format/
+      /Format de la matière : CP bouleau.* · taille changée à la main \(prix au prorata\) · ↺ Au format de la matière \(2\s?500 × 1\s?250\)/
     );
     assert.equal(await page.textContent("#btnAddPanel"), "+ Ajouter une chute");
     assert.equal(await page.evaluate(() => document.activeElement.id), "pl0-W", "saisie gardée");
@@ -1391,7 +1391,7 @@ describe("Interface", { skip }, () => {
     await page.click("#tabNest");
     assert.equal(await page.inputValue("#pl0-L"), "2000");
     assert.match(await page.textContent('.pnl[data-i="0"] .pnl-tag'), /CP peuplier.* · taille changée à la main/);
-    // « Remettre le format » : la ligne reprend le format de la matière
+    // « Au format de la matière » : la ligne reprend le format de la matière
     await page.click('.pnl[data-i="0"] [data-act="reformat"]');
     assert.deepEqual([await page.inputValue("#pl0-L"), await page.inputValue("#pl0-W")], ["2500", "1220"]);
     assert.doesNotMatch(await page.textContent('.pnl[data-i="0"] .pnl-tag'), /à la main/);
@@ -1761,7 +1761,11 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     await idle(page);
     assert.equal(await page.inputValue("#pl0-q"), "1");
     assert.equal(await page.locator('.pnl[data-i="1"] .pnl-tag').count(), 1);
-    assert.equal(await page.textContent('.pnl[data-i="0"] .pnl-tag'), "Chute : gratuite, sauf prix saisi dans Coût");
+    // chute plus petite que la matière : elle propose aussi d'en prendre le format
+    assert.match(
+      await page.textContent('.pnl[data-i="0"] .pnl-tag'),
+      /^Chute : gratuite, sauf prix saisi dans Coût · ↺ Au format de la matière \(1\s000 × 600\)$/
+    );
     assert.ok(await page.isVisible("#btnAddBought"));
     // la chute est utilisée d'abord : elle est dans le coût, à 0
     await page.click("#tabCost");

@@ -25,7 +25,9 @@ import {
   isOffcutPanel,
   markHandSized,
   materialPanelIndex,
-  restoreMaterialFormat
+  offMaterialFormat,
+  restoreMaterialFormat,
+  setMaterialFormat
 } from "../project/material-panels.js";
 import { movePanelPrice } from "./cost-tab.js";
 import { lockCount, panelRowLocked } from "../project/locks.js";
@@ -166,25 +168,33 @@ function materialTag() {
   return translate("panel.fromMaterial", { m: item && item.name ? item.name : "" });
 }
 
-// étiquette sous la ligne quand une matière est choisie : sa ligne, une chute ou un panneau acheté
+// lien qui met la ligne au format de la matière choisie (2440 × 1220)
+function toMaterialLink(item) {
+  return (
+    '<button type="button" class="linkbtn" data-act="reformat">' +
+    escapeHtml(translate("panel.toMaterial", { f: showLength(item.L) + " × " + showLength(item.W) })) +
+    "</button>"
+  );
+}
+
+// étiquette sous la ligne quand une matière est choisie : sa ligne, une chute ou un panneau acheté ;
+// une ligne qui n'a pas le format de la matière (et qui n'est pas figée) propose de le prendre
 function rowTag(p, i, linked) {
+  var item = linked >= 0 ? libraryItem(byId("nestMaterial").value) : null;
   if (i === linked)
     return (
       '<span class="pnl-tag">' +
       escapeHtml(materialTag()) +
-      (p.handSized
-        ? " · " +
-          escapeHtml(translate("panel.handSized")) +
-          ' <button type="button" class="linkbtn" data-act="reformat">' +
-          escapeHtml(translate("panel.reformat")) +
-          "</button>"
+      (p.handSized && !panelRowLocked(i)
+        ? " · " + escapeHtml(translate("panel.handSized")) + " · " + toMaterialLink(item)
         : "") +
       "</span>"
     );
   if (linked < 0) return "";
-  if (p.bought) return '<span class="pnl-tag">' + escapeHtml(translate("panel.boughtTag")) + "</span>";
+  var link = offMaterialFormat(p, item) && !panelRowLocked(i) ? " · " + toMaterialLink(item) : "";
+  if (p.bought) return '<span class="pnl-tag">' + escapeHtml(translate("panel.boughtTag")) + link + "</span>";
   return isOffcutPanel(state.sheet.panels, i)
-    ? '<span class="pnl-tag pnl-offcut">' + escapeHtml(translate("panel.offcutTag")) + "</span>"
+    ? '<span class="pnl-tag pnl-offcut">' + escapeHtml(translate("panel.offcutTag")) + link + "</span>"
     : "";
 }
 
@@ -258,16 +268,18 @@ export function renderToolGap() {
   markToolMinimum();
 }
 
-/* Espace ou marge sous le minimum de la fraise : bord orange sur le champ (la raison est écrite juste dessous). */
+/* Espace ou marge sous le minimum de la fraise : bord orange sur le champ (la raison est écrite juste dessous), et
+   le lien qui met le minimum ressort, pour qu'on le voie et clique dessus. */
 function markToolMinimum() {
   var tool = toolGap();
   [
-    ["sG", state.sheet.gap, tool && tool.gap],
-    ["sM", state.sheet.margin, tool && tool.margin]
+    ["sG", state.sheet.gap, tool && tool.gap, "btnGapFromTool"],
+    ["sM", state.sheet.margin, tool && tool.margin, "btnMarginFromTool"]
   ].forEach(function (f) {
     var under = !!f[2] && parseNumber(f[1], 0) < f[2] - 1e-6,
       message = byId(f[0] + "Under");
     byId(f[0]).classList.toggle("under-min", under);
+    byId(f[3]).classList.toggle("suggest", under);
     message.hidden = !under;
     message.textContent = under ? translate("panel.underMin", { v: showLength(f[2], { digits: 2 }) }) : "";
   });
@@ -352,10 +364,9 @@ export function bindPanelsEditor() {
         })
       );
       // taille de la ligne de la matière changée à la main : elle la garde (payée au prorata)
-      if (p.fromMaterial && !p.handSized) {
-        markHandSized(p);
-        refreshRowTag(row, p, +row.dataset.i);
-      }
+      if (p.fromMaterial && !p.handSized) markHandSized(p);
+      // l'étiquette suit : « taille changée à la main », lien « Au format de la matière » qui paraît ou s'en va
+      refreshRowTag(row, p, +row.dataset.i);
     }
     schedulePreferencesSave();
     scheduleCalculation();
@@ -377,8 +388,11 @@ export function bindPanelsEditor() {
     var i = +b.closest(".pnl").dataset.i,
       ps = state.sheet.panels;
     if (b.dataset.act === "reformat") {
-      // « Remettre le format » : la ligne reprend le format de la matière
-      if (restoreMaterialFormat(ps, libraryItem(byId("nestMaterial").value))) {
+      // « Au format de la matière » : la ligne de la matière le reprend, une autre ligne le prend
+      // (le prix saisi pour l'ancienne taille reste à cette taille : ce n'est pas une correction de saisie)
+      var item = libraryItem(byId("nestMaterial").value),
+        changed = ps[i].fromMaterial ? restoreMaterialFormat(ps, item) : setMaterialFormat(ps[i], item);
+      if (changed) {
         renderPanels();
         schedulePreferencesSave();
         scheduleCalculation();
