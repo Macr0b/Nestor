@@ -1,6 +1,6 @@
 /* Service worker : fonctionnement hors ligne et mises à jour.
    À chaque nouvelle version, changer VERSION ci-dessous ET APP_VERSION dans src/version.js. */
-const VERSION = "1.10.14";
+const VERSION = "1.10.15";
 const CACHE = "nestor-" + VERSION;
 const FILES = [
   "./",
@@ -65,6 +65,7 @@ const FILES = [
   "src/stats/export-stats.js",
   "src/project/panel-rows.js",
   "src/project/parts.js",
+  "src/project/part-scale.js",
   "src/project/preferences.js",
   "src/project/state.js",
   "src/session.js",

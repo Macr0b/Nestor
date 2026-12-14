@@ -7,7 +7,8 @@ import { outerContourLength } from "../geometry/polylines.js";
 import { estimateCutTime, splitDuration } from "../machining/cut-time.js";
 import { loadMillingInput } from "../machining/milling-store.js";
 import { millingSettings } from "../machining/milling.js";
-import { partArea, scaledPart } from "../project/parts.js";
+import { partArea } from "../project/parts.js";
+import { scaledPart } from "../project/part-scale.js";
 import { state } from "../project/state.js";
 import { showDistance, showFeed, showLength } from "./lengths.js";
 

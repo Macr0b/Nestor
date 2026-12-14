@@ -1042,13 +1042,18 @@ describe("Interface", { skip }, () => {
     assert.equal(await page.getAttribute("#tabMill", "aria-selected"), "true");
     // valeurs de départ : fraise Ø 6 à 2 dents, famille intermédiaire, 18 mm en ébauche
     assert.deepEqual((await digits("#millValues b")).slice(0, 3), ["11400", "1094", "3"]);
-    // passe maximale (fraise et matière), puis passes à faire : l'épaisseur en passes égales
+    // passe maximale (fraise et matière), puis l'épaisseur de passe en gros (passes égales), leur nombre dessous
     assert.deepEqual(await page.$$eval("#millValues small", (v) => v.slice(2).map((x) => x.textContent)), [
       "Passe maximale",
-      "Passes à faire"
+      "Épaisseur de passe"
     ]);
     assert.match(await page.textContent("#millValues"), /selon la fraise et la matière/);
-    assert.match(await page.textContent("#millValues"), /de 3 mm chacune/);
+    const passBox = () =>
+      page.$eval("#millValues > div:nth-child(4)", (d) => [
+        d.querySelector("b").textContent,
+        d.querySelector("em").textContent
+      ]);
+    assert.deepEqual(await passBox(), ["3", "mm · 6 passes à faire"]);
     assert.equal(
       await page.textContent("#millPassPlan"),
       "18 mm ÷ passe max 3 mm → 6 passes égales de 3 mm. Nestor répartit l’épaisseur en passes égales, chacune sans dépasser la passe maximale."
@@ -1056,6 +1061,7 @@ describe("Interface", { skip }, () => {
     // 19 mm : 7 passes de 2,71 mm, sous la passe maximale de 3 mm
     await page.fill("#millThickness", "19");
     assert.match(await page.textContent("#millPassPlan"), /^19 mm ÷ passe max 3 mm → 7 passes égales de 2,71 mm\./);
+    assert.deepEqual(await passBox(), ["2,71", "mm · 7 passes à faire"]);
     await page.fill("#millThickness", "18");
     // petite fraise : la broche plafonne, l'avance suit et un message l'explique
     await page.fill("#millDiameter", "2");
@@ -1071,7 +1077,7 @@ describe("Interface", { skip }, () => {
     await page.fill("#millAngle", "60");
     await page.fill("#millEngraveDepth", "1.5");
     assert.match(await page.textContent("#millNotes"), /1,5 mm de profondeur.*1,73 mm de large/);
-    assert.match(await page.textContent("#millValues"), /de 1,5 mm chacune/);
+    assert.deepEqual(await passBox(), ["1,5", "mm · une seule passe"]);
     assert.match(await page.textContent("#millPassPlan"), /^1,5 mm ≤ passe max .* → une seule passe\.$/);
     await page.fill("#millAngle", "");
     assert.match(await page.textContent("#millRule"), /angle/);
@@ -1087,7 +1093,7 @@ describe("Interface", { skip }, () => {
     assert.equal(await page.getAttribute("[data-family=medium]", "aria-pressed"), "true");
     assert.match(await page.textContent("#millMatInfo"), /700 kg\/m³.*Intermédiaire/);
     await page.fill("#millThickness", "");
-    assert.match(await page.textContent("#millValues"), /indique l’épaisseur/);
+    assert.deepEqual(await passBox(), ["–", "indique l’épaisseur"]);
     // diamètre effacé : message au lieu de chiffres
     await page.fill("#millDiameter", "");
     assert.equal(await page.locator("#millValues b").count(), 0);
@@ -1208,6 +1214,11 @@ describe("Interface", { skip }, () => {
     await page.click("#tabMill");
     assert.equal(await page.inputValue("#millDiameter"), "0.2362");
     assert.match(await page.textContent("#millValues"), /in\/min/);
+    // épaisseur de passe en pouces, le nombre de passes dessous avec l'unité
+    assert.match(
+      await page.$eval("#millValues > div:nth-child(4)", (d) => d.textContent),
+      /^Épaisseur de passe0,\d+in · \d+ passes à faire$/
+    );
     assert.equal(await page.locator("#pageMill .mill-theory .formula").count(), 6);
     assert.equal(await page.locator("#millTheoryTable tbody tr").count(), 4);
     // le choix d'unités est gardé
@@ -1462,6 +1473,7 @@ describe("Interface", { skip }, () => {
     await page.click("#tabMill");
     const millText = await page.textContent("#pageMill");
     assert.doesNotMatch(millText, /Hélice|Ébauche|Réglages conseillés|tr\/min/, "onglet Fraisage traduit");
+    assert.match(millText, /Zustellung pro Durchgang.*mm · \d+ Durchgänge/, "épaisseur de passe traduite");
     assert.match(await page.textContent("#millValues b >> nth=0"), /^11\.400$/, "nombres à l'allemande");
     await page.click("#tabNest");
     await page.reload();

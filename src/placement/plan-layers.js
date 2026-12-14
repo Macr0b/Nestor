@@ -10,7 +10,7 @@ import { applyOrigin, panelList, panelOrigin, toFrameBox } from "./origin.js";
 import { freeRectangles, packRectangles } from "./rectangles.js";
 import { nestInPlace, nestPanelByPanel, nestWithOrigin } from "./run-nesting.js";
 import { lockedCounts, lockedPanelUse, resolvedLocks } from "../project/locks.js";
-import { scaledPart } from "../project/parts.js";
+import { scaledPart } from "../project/part-scale.js";
 import { state } from "../project/state.js";
 import { kitCount, kitOf, kitRecipe, plannedQty } from "../project/kits.js";
 import { parseNumber } from "../util/numbers.js";

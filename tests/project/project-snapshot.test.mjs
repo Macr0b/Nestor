@@ -41,6 +41,9 @@ function project() {
   p.types[0].qty = 3;
   p.types[0].scale = "50";
   p.types[1].rot = "free";
+  p.types[1].scale = 150;
+  p.types[1].scaleY = 80;
+  p.types[1].free = true;
   p.types[2].on = false;
   p.types[3].rot = "free1";
   p.types[0].turn = 3;
@@ -106,6 +109,9 @@ describe("photo du projet", () => {
     assert.equal(back.types[0].qty, 3);
     assert.equal(back.types[0].scale, "50");
     assert.equal(back.types[1].rot, "free");
+    // cadenas ouvert, largeur et longueur à des échelles différentes
+    assert.deepEqual([back.types[1].scale, back.types[1].scaleY, back.types[1].free], [150, 80, true]);
+    assert.equal("scaleY" in back.types[0] || "free" in back.types[0], false);
     assert.equal(back.types[3].rot, "free1");
     assert.deepEqual(back.kits, project().kits);
     assert.equal(back.types[1].kit, "k2");
@@ -153,6 +159,8 @@ describe("relecture vérifiée", () => {
           name: "ok",
           qty: 2.7,
           rot: "oui",
+          scaleY: "80",
+          free: "oui",
           paths: [
             {
               pts: [
@@ -170,6 +178,7 @@ describe("relecture vérifiée", () => {
         { name: "sans tracé", paths: [] },
         {
           name: "nameKey inconnu",
+          scaleY: -5,
           nameKey: "<b>",
           paths: [
             {
@@ -200,6 +209,8 @@ describe("relecture vérifiée", () => {
     ]);
     assert.equal(snap.types[0].paths[0].color, "");
     assert.equal(snap.types[1].nameKey, undefined);
+    // échelle de la longueur et cadenas : seulement un nombre positif et true
+    assert.equal("scaleY" in snap.types[0] || "free" in snap.types[0] || "scaleY" in snap.types[1], false);
     assert.equal(snap.material, "");
     assert.deepEqual(snap.milling, { ok: 2, deep: {} });
     assert.equal(snap.rotAll, "quarter");

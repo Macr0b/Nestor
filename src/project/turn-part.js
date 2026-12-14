@@ -14,6 +14,12 @@ export function turnPart(part, dir) {
   part.w = h;
   part.h = w;
   part.turn = ((((part.turn || 0) + dir) % 4) + 4) % 4;
+  // largeur et longueur échangées : leurs échelles aussi (pièce étirée, cadenas ouvert)
+  if (part.scaleY !== undefined) {
+    var y = part.scaleY;
+    part.scaleY = part.scale;
+    part.scale = y;
+  }
   part._eff = null;
   part._effK = null;
 }

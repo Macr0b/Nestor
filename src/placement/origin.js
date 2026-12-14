@@ -3,7 +3,7 @@
    tombe sur le bord gauche), puis retour au repère du panneau et calage du groupe de pièces contre l'origine. */
 
 import { placedPartPaths } from "../geometry/placed-parts.js";
-import { scaledPart } from "../project/parts.js";
+import { scaledPart } from "../project/part-scale.js";
 import { state } from "../project/state.js";
 import { parseNumber } from "../util/numbers.js";
 

@@ -453,4 +453,99 @@ describe("Formes, calculs gardés, bulles d'aide", { skip }, () => {
     assert.deepEqual(page.errors, []);
     await page.context().close();
   });
+  test("échelle : cadenas des proportions — fermé les côtés suivent, ouvert chacun le sien, ronds ovales signalés", async () => {
+    const page = await open();
+    const row = '.trow[data-i="0"]';
+    const f = (k) => `${row} [data-k="${k}"]`;
+    const num = async (k) => parseFloat((await page.inputValue(f(k))).replace(",", "."));
+    const lock = `${row} [data-act="ratio"]`;
+    // la taille affichée est arrondie au dixième : les % qui en découlent, à un dixième près
+    const approx = async (k, v) =>
+      assert.ok(Math.abs((await num(k)) - v) < 0.1, k + " = " + (await num(k)) + ", attendu " + v);
+    const w0 = await num("sw"),
+      h0 = await num("sh");
+    // fermé au départ : un seul %, pas d'avertissement
+    assert.equal(await page.getAttribute(lock, "aria-pressed"), "false");
+    assert.equal(
+      await page.getAttribute(lock, "aria-label"),
+      "Proportions gardées : la largeur et la longueur changent ensemble"
+    );
+    assert.equal(await page.isVisible(f("sy")), false);
+    assert.equal(await page.isVisible(`${row} .stretch-note`), false);
+    // fermé : la largeur doublée double la longueur
+    await page.fill(f("sw"), String(w0 * 2));
+    assert.ok(Math.abs((await num("sh")) - h0 * 2) < 0.11);
+    await approx("sp", 200);
+    // ouvert : second %, libellés précis ; la largeur revient seule, tapée chiffre par chiffre (le curseur reste)
+    await page.click(lock);
+    assert.equal(await page.getAttribute(lock, "aria-pressed"), "true");
+    assert.ok(await page.evaluate((sel) => document.activeElement === document.querySelector(sel), lock));
+    assert.equal(await page.isVisible(f("sy")), true);
+    assert.equal(await page.getAttribute(f("sp"), "aria-label"), "Échelle de la largeur (%)");
+    assert.equal(await page.getAttribute(f("sy"), "aria-label"), "Échelle de la longueur (%)");
+    assert.equal(await page.isVisible(`${row} .stretch-note`), false, "pas encore étirée");
+    await page.fill(f("sw"), "");
+    await page.type(f("sw"), String(w0));
+    assert.equal(await num("sw"), w0);
+    assert.ok(Math.abs((await num("sh")) - h0 * 2) < 0.11, "la longueur n'a pas bougé");
+    await approx("sp", 100);
+    await approx("sy", 200);
+    assert.equal(await page.textContent(`${row} .stretch-note`), "Proportions changées : les ronds deviennent ovales");
+    assert.equal(await page.isVisible(`${row} .stretch-note`), true);
+    // longueur par son % : 50 %
+    await page.fill(f("sy"), "50");
+    assert.ok(Math.abs((await num("sh")) - h0 / 2) < 0.11);
+    assert.equal(await num("sw"), w0, "la largeur n'a pas bougé");
+    // refermé : la forme reste étirée (deux % visibles), puis les deux suivent ensemble
+    await page.click(lock);
+    assert.equal(await page.getAttribute(lock, "aria-pressed"), "false");
+    assert.equal(await page.isVisible(f("sy")), true);
+    await page.fill(f("sp"), "200");
+    await approx("sy", 100);
+    assert.ok(Math.abs((await num("sh")) - h0) < 0.11);
+    // fermé, par le % de longueur : 100 → 200, la largeur double aussi (200 → 400)
+    await page.fill(f("sy"), "200");
+    await approx("sp", 400);
+    // revenue aux mêmes % : plus d'avertissement, un seul %
+    await page.fill(f("sp"), "100");
+    await page.click(lock);
+    await page.fill(f("sy"), "100");
+    await page.click(lock);
+    assert.equal(await page.isVisible(`${row} .stretch-note`), false);
+    assert.equal(await page.isVisible(f("sy")), false);
+    // étirée, cadenas ouvert : le calcul se refait sans erreur (garder dans le projet : project-snapshot.test)
+    await page.click(lock);
+    await page.fill(f("sy"), "60");
+    await idle(page);
+    assert.equal(await page.getAttribute(lock, "aria-pressed"), "true");
+    await approx("sp", 100);
+    await approx("sy", 60);
+    assert.equal(await page.isVisible(`${row} .stretch-note`), true);
+    // « Échelle de toutes les pièces » : chacune garde ses proportions
+    await page.fill("#scaleAll", "50");
+    assert.equal(await num("sp"), 50);
+    await approx("sy", 30);
+    assert.equal(await page.inputValue('.trow[data-i="1"] [data-k="sp"]'), "50");
+    assert.equal(await page.isVisible('.trow[data-i="1"] [data-k="sy"]'), false);
+    // en anglais
+    await page.click("#btnSettings");
+    await page.selectOption("#langSel", "en");
+    await page.click("#btnCloseSet");
+    assert.equal(
+      await page.getAttribute(lock, "aria-label"),
+      "Proportions free: width and length change independently"
+    );
+    assert.equal(await page.textContent(`${row} .stretch-note`), "Proportions changed: circles become ovals");
+    // pièce saisie à la main (l'exemple laisse la place) : déjà libre, pas de cadenas
+    await page.click('[data-src="manual"]');
+    await page.fill("#manL", "720");
+    await page.fill("#manW", "560");
+    await page.press("#manW", "Enter");
+    await idle(page);
+    assert.equal(await page.locator(".trow").count(), 1);
+    assert.equal(await page.locator('.trow [data-act="ratio"], .trow [data-k="sy"], .stretch-note').count(), 0);
+    await idle(page);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
 });

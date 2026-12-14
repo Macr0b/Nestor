@@ -143,6 +143,9 @@ function cleanType(raw, budget) {
   // kit : identifiant « k1 »… (true : projet de la 1.9.9, converti par cleanSnapshot)
   if (t.kit === true || (typeof t.kit === "string" && /^k\d{1,4}$/.test(t.kit))) type.kit = t.kit;
   if (typeof t.scale === "number" || (typeof t.scale === "string" && t.scale.length <= 20)) type.scale = t.scale;
+  // longueur à une autre échelle que la largeur, cadenas ouvert
+  if (typeof t.scaleY === "number" && t.scaleY > 0 && isFinite(t.scaleY)) type.scaleY = t.scaleY;
+  if (t.free === true) type.free = true;
   if (EXAMPLE_KEYS.includes(t.nameKey)) type.nameKey = t.nameKey;
   return type;
 }

@@ -175,12 +175,15 @@ function renderState() {
     valueBox(translate("mill.rpm"), formatValue(result.rpm, 0), translate("mill.unitRpm")) +
     valueBox(translate("mill.feed"), showFeed(result.feed), translate("mill.unitFeed")) +
     valueBox(translate("mill.maxPass"), showLength(result.depth, { digits: 2 }), translate("mill.maxPassSub")) +
+    // l'épaisseur de chaque passe en gros (c'est elle qu'on règle sur la machine), le nombre de passes dessous
     valueBox(
-      translate("mill.passesTodo"),
-      result.passes ? formatValue(result.passes, 0) : "–",
-      result.passes
-        ? translate("mill.passesEach", { d: showLength(result.passDepth, { digits: 2 }) })
-        : translate("mill.noThickness")
+      translate("mill.passDepth"),
+      result.passes ? showLength(result.passDepth, { digits: 2 }) : "–",
+      !result.passes
+        ? translate("mill.noThickness")
+        : translate(result.passes === 1 ? "mill.passesOne" : "mill.passesCount", {
+            p: formatValue(result.passes, 0)
+          })
     );
   const total = showLength(isVBit ? input.engraveDepth : input.thickness, { digits: 2 });
   byId("millPassPlan").textContent = !result.passes

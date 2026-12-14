@@ -5,7 +5,15 @@ import { languageLocale, translate } from "../i18n/i18n.js";
 import { refreshPartHover } from "./part-hover.js";
 import { tipPartRows } from "./row-tips.js";
 import { resizeManualPart } from "../project/manual-parts.js";
-import { isNamedLayer, partDisplayName, partScale, rotationChoice, rotationFromChoice } from "../project/parts.js";
+import { isNamedLayer, partDisplayName, rotationChoice, rotationFromChoice } from "../project/parts.js";
+import {
+  isStretched,
+  partScale,
+  partScaleY,
+  resizePartScale,
+  setAllScale,
+  toggleScaleLock
+} from "../project/part-scale.js";
 import { turnPart } from "../project/turn-part.js";
 import { focusKitName, kitName, renderKitBox } from "./kit-box.js";
 import { fillPickerHtml, readFillPicker } from "./fill-picker.js";
@@ -199,28 +207,7 @@ export function renderPartsList() {
             "</select></label>" +
             turnButtons(t, i) +
             "</div>" +
-            '<div class="tline size"><span class="grp"><span class="slbl">' +
-            escapeHtml(translate("piece.size")) +
-            "</span>" +
-            "<input " +
-            lengthInputAttributes(round1((t.w * partScale(t)) / 100)) +
-            ' class="sz" data-k="sw" min="0" aria-label="' +
-            escapeHtml(translate("panel.W")) +
-            '"><span class="x">×</span>' +
-            "<input " +
-            lengthInputAttributes(round1((t.h * partScale(t)) / 100)) +
-            ' class="sz" data-k="sh" min="0" aria-label="' +
-            escapeHtml(translate("panel.L")) +
-            '"><span class="u">' +
-            escapeHtml(translate("mill.unitLength")) +
-            "</span></span>" +
-            '<span class="grp"><span class="slbl">' +
-            escapeHtml(translate("piece.scale")) +
-            '</span><input type="number" class="pc" data-k="sp" inputmode="decimal" min="1" step="any" value="' +
-            round2(partScale(t)) +
-            '" aria-label="' +
-            escapeHtml(translate("piece.scale")) +
-            '"></span></div>' +
+            sizeLine(t) +
             ((sortedIndexes.mode !== "layer" && isNamedLayer(t.layer)) ||
             (sortedIndexes.mode !== "src" && hasSeveralFiles())
               ? '<div class="tline lay">' +
@@ -308,6 +295,89 @@ function kitSelect(t, i) {
 }
 
 /* ↺ ↻ en sens fixe : pivoter la pièce d'un quart de tour ; l'angle choisi s'affiche à côté */
+// taille et échelle d'une pièce ; cadenas entre largeur et longueur (sauf pièce saisie à la main, déjà libre) :
+// fermé, les deux côtés changent ensemble ; ouvert, chacun de son côté, avec une échelle pour chacun
+function sizeLine(t) {
+  var stretched = isStretched(t),
+    two = !t.manual && (t.free || stretched),
+    scaleLabel = translate(two ? "piece.scaleW" : "piece.scale");
+  function percentInput(key, value, label) {
+    return (
+      '<input type="number" class="pc" data-k="' +
+      key +
+      '" inputmode="decimal" min="1" step="any" value="' +
+      round2(value) +
+      '" aria-label="' +
+      escapeHtml(label) +
+      '">'
+    );
+  }
+  return (
+    '<div class="tline size"><span class="grp"><span class="slbl">' +
+    escapeHtml(translate("piece.size")) +
+    "</span>" +
+    "<input " +
+    lengthInputAttributes(round1((t.w * partScale(t)) / 100)) +
+    ' class="sz" data-k="sw" min="0" aria-label="' +
+    escapeHtml(translate("panel.W")) +
+    '">' +
+    (t.manual ? '<span class="x">×</span>' : ratioButton(t)) +
+    "<input " +
+    lengthInputAttributes(round1((t.h * partScaleY(t)) / 100)) +
+    ' class="sz" data-k="sh" min="0" aria-label="' +
+    escapeHtml(translate("panel.L")) +
+    '"><span class="u">' +
+    escapeHtml(translate("mill.unitLength")) +
+    "</span></span>" +
+    '<span class="grp"><span class="slbl">' +
+    escapeHtml(translate("piece.scale")) +
+    "</span>" +
+    percentInput("sp", partScale(t), scaleLabel) +
+    (t.manual
+      ? ""
+      : '<span class="sy"' +
+        (two ? "" : " hidden") +
+        '><span class="x">×</span>' +
+        percentInput("sy", partScaleY(t), translate("piece.scaleL")) +
+        "</span>") +
+    "</span>" +
+    (t.manual
+      ? ""
+      : '<span class="stretch-note"' +
+        (stretched ? "" : " hidden") +
+        ">" +
+        escapeHtml(translate("piece.stretched")) +
+        "</span>") +
+    "</div>"
+  );
+}
+
+// second % et ligne « les ronds deviennent ovales » : montrés selon le cadenas et la forme de la pièce
+function refreshStretch(part, row) {
+  if (part.manual) return;
+  var stretched = isStretched(part),
+    two = !!part.free || stretched;
+  row.querySelector(".tline.size .sy").hidden = !two;
+  row.querySelector(".tline.size .stretch-note").hidden = !stretched;
+  row.querySelector('[data-k="sp"]').setAttribute("aria-label", translate(two ? "piece.scaleW" : "piece.scale"));
+}
+
+// cadenas des proportions : dessin fermé ou ouvert, l'état dans le libellé
+function ratioButton(t) {
+  var label = escapeHtml(translate(t.free ? "piece.ratioFree" : "piece.ratioLocked"));
+  return (
+    '<button class="mini ratio" type="button" data-act="ratio" aria-pressed="' +
+    String(!!t.free) +
+    '" title="' +
+    label +
+    '" aria-label="' +
+    label +
+    '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="' +
+    (t.free ? "M8 11V7a4 4 0 0 1 7.5-2" : "M8 11V7a4 4 0 0 1 8 0v4") +
+    '"/></svg></button>'
+  );
+}
+
 function turnButtons(t, i) {
   var name = partDisplayName(t, i);
   function btn(act, key, d) {
@@ -382,15 +452,22 @@ export function scheduleCalculation() {
   calculationTimer = setTimeout(renderResult, 250);
 }
 
-function setPartScale(part, row, newValue, source) {
-  if (!(newValue > 0) || !isFinite(newValue)) return;
-  part.scale = newValue;
+// taille ou échelle saisie : l'autre côté suit si le cadenas est fermé ; les champs non touchés sont remis à jour
+function setPartScale(part, row, field, value, source) {
+  if (!resizePartScale(part, field, value)) return;
   var q = function (k) {
     return row.querySelector('[data-k="' + k + '"]');
   };
-  if (source !== "sw") q("sw").value = lengthFieldValue(round1((part.w * newValue) / 100));
-  if (source !== "sh") q("sh").value = lengthFieldValue(round1((part.h * newValue) / 100));
-  if (source !== "sp") q("sp").value = round2(newValue);
+  var values = {
+    sw: lengthFieldValue(round1((part.w * partScale(part)) / 100)),
+    sh: lengthFieldValue(round1((part.h * partScaleY(part)) / 100)),
+    sp: round2(partScale(part)),
+    sy: round2(partScaleY(part))
+  };
+  Object.keys(values).forEach(function (k) {
+    if (k !== source && q(k)) q(k).value = values[k];
+  });
+  refreshStretch(part, row);
   renderScaleMenu();
   scheduleCalculation();
 }
@@ -427,13 +504,13 @@ export function bindPartsList() {
     // pièce sur un panneau figé : changer sa taille, ou descendre sous le nombre figé, demande de déverrouiller
     var i = +row.dataset.i,
       shrinks = k === "qty" && e.target.value !== "" && parseNumber(e.target.value, 0) < lockedCounts()[i];
-    if ((k === "sw" || k === "sh" || k === "sp" || shrinks) && !allowChangeOf([i])) {
+    if ((k === "sw" || k === "sh" || k === "sp" || k === "sy" || shrinks) && !allowChangeOf([i])) {
       renderPartsList();
       return;
     }
-    if (k === "sw" || k === "sh" || k === "sp") {
+    if (k === "sw" || k === "sh" || k === "sp" || k === "sy") {
       // taille dans les unités choisies (gardée en mm) ou échelle en %
-      var v = k === "sp" ? parseNumber(e.target.value, NaN) : readLengthField(e.target);
+      var v = k === "sp" || k === "sy" ? parseNumber(e.target.value, NaN) : readLengthField(e.target);
       // pièce saisie à la main : longueur et largeur changent chacune de leur côté
       if (t.manual && k !== "sp") {
         var k100 = partScale(t) / 100;
@@ -445,9 +522,7 @@ export function bindPartsList() {
         }
         return;
       }
-      if (k === "sw") v = (v / t.w) * 100;
-      else if (k === "sh") v = (v / t.h) * 100;
-      setPartScale(t, row, v, k);
+      setPartScale(t, row, { sw: "w", sh: "h", sp: "x", sy: "y" }[k], v, k);
       return;
     }
     if (k === "name") t.name = e.target.value;
@@ -525,6 +600,14 @@ export function bindPartsList() {
       // la copie est une autre pièce : pas le même identifiant (cadenas)
       delete c.uid;
       state.types.splice(i + 1, 0, c);
+    } else if (b.dataset.act === "ratio") {
+      // cadenas : rien ne change de taille, seule la façon dont les côtés se suivent
+      toggleScaleLock(t);
+      schedulePreferencesSave();
+      b.outerHTML = ratioButton(t);
+      refreshStretch(t, row);
+      row.querySelector('[data-act="ratio"]').focus();
+      return;
     } else if (b.dataset.act === "turnL" || b.dataset.act === "turnR") {
       if (!allowChangeOf([i])) return;
       turnPart(t, b.dataset.act === "turnR" ? 1 : -1);
@@ -555,15 +638,18 @@ export function bindPartsList() {
       renderPartsList();
       return;
     }
+    // chaque pièce garde ses proportions (largeur à la valeur, longueur dans le même rapport)
     state.types.forEach(function (t) {
-      t.scale = v;
+      setAllScale(t, v);
     });
     document.querySelectorAll("#types .trow").forEach(function (row) {
       var t = state.types[+row.dataset.i];
       if (t) {
-        row.querySelector('[data-k="sw"]').value = lengthFieldValue(round1((t.w * v) / 100));
-        row.querySelector('[data-k="sh"]').value = lengthFieldValue(round1((t.h * v) / 100));
-        row.querySelector('[data-k="sp"]').value = round2(v);
+        row.querySelector('[data-k="sw"]').value = lengthFieldValue(round1((t.w * partScale(t)) / 100));
+        row.querySelector('[data-k="sh"]').value = lengthFieldValue(round1((t.h * partScaleY(t)) / 100));
+        row.querySelector('[data-k="sp"]').value = round2(partScale(t));
+        var sy = row.querySelector('[data-k="sy"]');
+        if (sy) sy.value = round2(partScaleY(t));
       }
     });
     scheduleCalculation();

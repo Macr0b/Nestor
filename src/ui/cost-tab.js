@@ -14,7 +14,8 @@ import {
   setProjectMaterial
 } from "../library/library-store.js";
 import { costPerPart, planCost } from "../library/plan-cost.js";
-import { partArea, partDisplayName, scaledPart } from "../project/parts.js";
+import { partArea, partDisplayName } from "../project/parts.js";
+import { scaledPart } from "../project/part-scale.js";
 import { state } from "../project/state.js";
 import { session } from "../session.js";
 import { byId, escapeHtml } from "../util/dom.js";
