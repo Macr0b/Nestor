@@ -27,6 +27,7 @@ import {
   showLoadedProfile
 } from "./ui/profile-panel.js";
 import { loadExportTotal } from "./ui/export-total.js";
+import { bindExportQueue } from "./stats/export-stats.js";
 import { bindProjectsDialog } from "./ui/projects-dialog.js";
 import { bindShortcuts } from "./ui/shortcuts.js";
 import { bindModalFocusTrap } from "./ui/modal.js";
@@ -98,6 +99,8 @@ async function start() {
   const versionLabel = document.getElementById("cartVer");
   if (versionLabel) versionLabel.textContent = APP_VERSION;
   loadExportTotal();
+  // exports faits hors connexion : envoyés maintenant, ou dès que le réseau revient
+  bindExportQueue();
 }
 
 start();

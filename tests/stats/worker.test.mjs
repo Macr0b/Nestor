@@ -13,10 +13,13 @@ function fakeDb() {
         bind(...args) {
           return {
             async run() {
-              assert.match(sql, /ON CONFLICT \(day, kind, version\) DO UPDATE SET n = n \+ 1/);
-              const key = args.join("|");
+              assert.match(
+                sql,
+                /VALUES \(\?1, \?2, \?3, \?4\) ON CONFLICT \(day, kind, version\) DO UPDATE SET n = n \+ \?4/
+              );
+              const key = args.slice(0, 3).join("|");
               const row = rows.get(key) || { day: args[0], kind: args[1], version: args[2], n: 0 };
-              row.n++;
+              row.n += args[3];
               rows.set(key, row);
             }
           };
@@ -80,6 +83,60 @@ describe("Compteur des exports", () => {
     assert.equal(env.DB.rows.size, 0);
   });
 
+  test("exports faits hors connexion, envoyés plus tard : comptés au jour de l'export, en une fois", async () => {
+    const env = { DB: fakeDb() };
+    const late = (d, n, extra = {}) =>
+      JSON.stringify(Object.assign({ e: "export", f: "dxf", v: "1.10.16", d, n }, extra));
+    // le même jour que des exports du moment : ils s'additionnent ; ordre des champs indifférent
+    await send(env, JSON.stringify({ e: "export", f: "dxf", v: "1.10.16" }));
+    assert.equal((await send(env, late("2026-11-23", 3))).status, 204);
+    assert.equal(
+      (await send(env, JSON.stringify({ n: 2, d: "2026-11-20", v: "1.10.16", f: "dxf", e: "export" }))).status,
+      204
+    );
+    // limites : il y a 30 jours, demain (fuseau, horloge), 500 d'un coup
+    for (const [d, n] of [
+      ["2026-10-24", 1],
+      ["2026-11-24", 1],
+      ["2026-11-22", 500]
+    ])
+      assert.equal((await send(env, late(d, n))).status, 204, d + " " + n);
+    assert.deepEqual([...env.DB.rows.values()].map((r) => [r.day, r.n]).sort(), [
+      ["2026-10-24", 1],
+      ["2026-11-20", 2],
+      ["2026-11-22", 500],
+      ["2026-11-23", 4],
+      ["2026-11-24", 1]
+    ]);
+  });
+
+  test("exports en retard refusés : jour trop ancien, futur, inventé ou mal écrit, nombre douteux, champ manquant", async () => {
+    const env = { DB: fakeDb() };
+    const late = (d, n) => JSON.stringify({ e: "export", f: "svg", v: "1.10.16", d, n });
+    for (const [d, n] of [
+      ["2026-10-23", 1],
+      ["2026-11-25", 1],
+      ["2027-01-01", 1],
+      ["2026-02-30", 1],
+      ["2026-11-3", 1],
+      ["23/11/2026", 1],
+      [20261123, 1],
+      ["2026-11-23", 0],
+      ["2026-11-23", -2],
+      ["2026-11-23", 501],
+      ["2026-11-23", 1.5],
+      ["2026-11-23", "3"]
+    ])
+      assert.equal((await send(env, late(d, n))).status, 400, d + " " + n);
+    for (const bad of [
+      { e: "export", f: "svg", v: "1.10.16", d: "2026-11-23" },
+      { e: "export", f: "svg", v: "1.10.16", n: 2 },
+      { e: "export", f: "svg", v: "1.10.16", d: "2026-11-23", n: 2, x: 1 }
+    ])
+      assert.equal((await send(env, JSON.stringify(bad))).status, 400, JSON.stringify(bad));
+    assert.equal(env.DB.rows.size, 0);
+  });
+
   test("total public (GET /e) : seulement le nombre, pour le site officiel, gardé 5 minutes", async () => {
     const env = { DB: fakeDb() };
     const total = (origin) =>
@@ -108,7 +165,9 @@ describe("Compteur des exports", () => {
     for (const f of ["svg", "dxf", "pdf", "pdfall", "dxfall"])
       assert.deepEqual(readExportMessage(JSON.stringify({ e: "export", f, v: "2.10.0" })), {
         kind: f,
-        version: "2.10.0"
+        version: "2.10.0",
+        day: null,
+        n: 1
       });
     assert.equal(readExportMessage(null), null);
     assert.equal(readExportMessage(JSON.stringify({ e: "export", f: "svg", v: 199 })), null);

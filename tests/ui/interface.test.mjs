@@ -2782,6 +2782,103 @@ test("nestorisations : le total s'affiche au-dessus du cartouche, seulement sur 
   await local.context().close();
 });
 
+test("compteur d'exports : hors connexion ou envoi raté, mis en attente et envoyé au retour du réseau, au jour de l'export", async () => {
+  const ctx = await browser.newContext({
+    locale: "fr-FR",
+    viewport: { width: 1280, height: 900 },
+    serviceWorkers: "block",
+    acceptDownloads: true
+  });
+  await ctx.route("https://nestor.rophistudio.fr/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/^\//, "");
+    const r = await fetch(base + path);
+    await route.fulfill({
+      status: r.status,
+      headers: Object.fromEntries(r.headers),
+      body: Buffer.from(await r.arrayBuffer())
+    });
+  });
+  // compteur simulé : garde les messages reçus ; « down » : il répond 503
+  const received = [];
+  let down = false;
+  const cors = { "Access-Control-Allow-Origin": "https://nestor.rophistudio.fr" };
+  await ctx.route("https://stats.nestor.rophistudio.fr/**", async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST")
+      return route.fulfill({
+        status: 200,
+        headers: Object.assign({ "Content-Type": "application/json" }, cors),
+        body: '{"n":5}'
+      });
+    if (down) return route.fulfill({ status: 503, headers: cors, body: "" });
+    received.push(JSON.parse(req.postData()));
+    return route.fulfill({ status: 204, headers: cors, body: "" });
+  });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on("pageerror", (e) => page.errors.push(e.message));
+  await page.goto("https://nestor.rophistudio.fr/");
+  await page.waitForSelector(".sheet", { timeout: 20000 });
+  await idle(page);
+  const queue = () => page.evaluate(() => JSON.parse(localStorage.getItem("nestor.statsQueue") || "{}"));
+  const exportDxf = async () => {
+    await Promise.all([page.waitForEvent("download"), page.click('[data-dl=dxf][data-s="0"]')]);
+    await page.waitForTimeout(300);
+  };
+  const version = await page.evaluate(async () => (await import("./src/version.js")).APP_VERSION);
+  const today = new Date().toISOString().slice(0, 10);
+  // en ligne : envoyé tout de suite, rien en attente
+  await exportDxf();
+  assert.deepEqual(received, [{ e: "export", f: "dxf", v: version }]);
+  assert.deepEqual(await queue(), {});
+  // hors connexion : deux exports notés (jour, format, version : nombre), rien n'est parti
+  await ctx.setOffline(true);
+  await exportDxf();
+  await Promise.all([page.waitForEvent("download"), page.click('[data-dl=svg][data-s="0"]')]);
+  await exportDxf();
+  assert.equal(received.length, 1);
+  assert.deepEqual(await queue(), { [`${today}|dxf|${version}`]: 2, [`${today}|svg|${version}`]: 1 });
+  // le réseau revient : envoyés en une fois par ligne, avec le jour et le nombre ; la file se vide
+  await ctx.setOffline(false);
+  await page.waitForFunction(() => !localStorage.getItem("nestor.statsQueue"), null, { timeout: 5000 });
+  assert.deepEqual(received.slice(1), [
+    { e: "export", f: "dxf", v: version, d: today, n: 2 },
+    { e: "export", f: "svg", v: version, d: today, n: 1 }
+  ]);
+  // en ligne mais compteur en panne : gardé ; au prochain démarrage où il répond, envoyé
+  down = true;
+  await exportDxf();
+  assert.deepEqual(await queue(), { [`${today}|dxf|${version}`]: 1 });
+  down = false;
+  await page.reload();
+  await page.waitForFunction(() => !localStorage.getItem("nestor.statsQueue"), null, { timeout: 5000 });
+  assert.deepEqual(received.at(-1), { e: "export", f: "dxf", v: version, d: today, n: 1 });
+  // ligne trop ancienne (plus de 30 jours) : oubliée sans être envoyée
+  const count = received.length;
+  await page.evaluate(
+    (v) => localStorage.setItem("nestor.statsQueue", JSON.stringify({ ["2020-01-01|dxf|" + v]: 4 })),
+    version
+  );
+  await page.reload();
+  await page.waitForFunction(() => !localStorage.getItem("nestor.statsQueue"), null, { timeout: 5000 });
+  assert.equal(received.length, count);
+  // comptage coupé : ce qui attendait est oublié, et rien n'est noté hors connexion
+  await ctx.setOffline(true);
+  await exportDxf();
+  assert.equal(Object.keys(await queue()).length, 1);
+  await page.click("#btnSettings");
+  await page.uncheck("#statsChk");
+  await page.click("#btnCloseSet");
+  assert.deepEqual(await queue(), {});
+  await exportDxf();
+  assert.deepEqual(await queue(), {});
+  await ctx.setOffline(false);
+  await page.waitForTimeout(500);
+  assert.equal(received.length, count);
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
+});
+
 test("projets dans un dossier : navigateur sans choix de dossier (Safari, Firefox) → Exporter / Importer", async () => {
   const page = await open();
   await page.addInitScript(() => delete window.showDirectoryPicker);

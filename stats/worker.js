@@ -3,7 +3,8 @@
 
    Sommaire
    1. Réglages : sites autorisés, formats comptés, limites
-   2. Réception d'un export (POST /e) : vérifié, puis +1 dans la base ; total public (GET /e), seul chiffre public
+   2. Réception d'un export (POST /e) : vérifié, puis +1 dans la base (ou +n au jour d'exports faits hors
+      connexion, envoyés au retour du réseau) ; total public (GET /e), seul chiffre public
    3. Lecture des stats (/, /counts.csv) : réservée au propriétaire (Cloudflare Access)
    4. Page de stats (HTML sans script)
    5. Aiguillage des requêtes
@@ -17,6 +18,10 @@ export const ALLOWED_ORIGINS = ["https://macr0b.github.io", "https://nestor.roph
 export const EXPORT_KINDS = ["svg", "dxf", "pdf", "pdfall", "dxfall"];
 const MAX_BODY_BYTES = 256;
 const VERSION_PATTERN = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+// export fait hors connexion, envoyé plus tard : accepté jusqu'à 30 jours, au plus 500 d'un coup
+export const LATE_DAYS = 30;
+export const LATE_MAX = 500;
 // jours affichés sur la page de stats
 const DAYS_SHOWN = 30;
 
@@ -29,8 +34,11 @@ function textResponse(status, text, headers) {
 
 // 2. Réception d'un export --------------------------------------------------------------------------------------------
 
-/* Message attendu : {"e":"export","f":"dxf","v":"1.9.9"}. Rend { kind, version } ou null si quelque chose cloche. */
-export function readExportMessage(text) {
+/* Message attendu : {"e":"export","f":"dxf","v":"1.9.9"} (export du moment), ou, pour des exports faits hors
+   connexion et envoyés au retour du réseau, {"e":"export","f":"dxf","v":"1.9.9","d":"2026-12-12","n":3}
+   (jour UTC de l'export, nombre). Rend { kind, version, day, n } (day null : le jour de réception) ou null.
+   now : date de réception, pour refuser un jour dans le futur (plus d'un jour d'avance) ou trop ancien. */
+export function readExportMessage(text, now) {
   if (typeof text !== "string" || text.length > MAX_BODY_BYTES) return null;
   var data;
   try {
@@ -39,10 +47,23 @@ export function readExportMessage(text) {
     return null;
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
-  if (Object.keys(data).length !== 3 || data.e !== "export") return null;
+  var keys = Object.keys(data).sort().join(",");
+  if ((keys !== "e,f,v" && keys !== "d,e,f,n,v") || data.e !== "export") return null;
   if (!EXPORT_KINDS.includes(data.f)) return null;
   if (typeof data.v !== "string" || !VERSION_PATTERN.test(data.v)) return null;
-  return { kind: data.f, version: data.v };
+  if (keys === "e,f,v") return { kind: data.f, version: data.v, day: null, n: 1 };
+  if (!Number.isInteger(data.n) || data.n < 1 || data.n > LATE_MAX) return null;
+  if (typeof data.d !== "string" || !DAY_PATTERN.test(data.d) || !validLateDay(data.d, now || new Date())) return null;
+  return { kind: data.f, version: data.v, day: data.d, n: data.n };
+}
+
+// jour réel du calendrier, entre il y a LATE_DAYS jours et demain (décalage d'horloge ou de fuseau)
+function validLateDay(day, now) {
+  var date = new Date(day + "T00:00:00Z");
+  if (isNaN(date.getTime()) || dayOf(date) !== day) return false;
+  var ms = 86400000,
+    today = new Date(dayOf(now) + "T00:00:00Z").getTime();
+  return date.getTime() >= today - LATE_DAYS * ms && date.getTime() <= today + ms;
 }
 
 // jour UTC « AAAA-MM-JJ »
@@ -57,13 +78,13 @@ async function receiveExport(request, env, now) {
   var cors = { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
   var declared = Number(request.headers.get("Content-Length") || 0);
   if (declared > MAX_BODY_BYTES) return textResponse(413, "trop long", cors);
-  var message = readExportMessage(await request.text());
+  var message = readExportMessage(await request.text(), now);
   if (!message) return textResponse(400, "message refusé", cors);
   await env.DB.prepare(
-    "INSERT INTO counts (day, kind, version, n) VALUES (?1, ?2, ?3, 1) " +
-      "ON CONFLICT (day, kind, version) DO UPDATE SET n = n + 1"
+    "INSERT INTO counts (day, kind, version, n) VALUES (?1, ?2, ?3, ?4) " +
+      "ON CONFLICT (day, kind, version) DO UPDATE SET n = n + ?4"
   )
-    .bind(dayOf(now), message.kind, message.version)
+    .bind(message.day || dayOf(now), message.kind, message.version, message.n)
     .run();
   return new Response(null, { status: 204, headers: cors });
 }
