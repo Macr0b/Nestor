@@ -2502,6 +2502,186 @@ async function waitText(page, selector, re) {
   );
 }
 
+// Dossier d'export factice : garde le nom et la taille des fichiers écrits ; window.__exp.ask : réponse du navigateur
+// à « puis-je écrire ? » ("granted", "prompt" puis accord, ou "denied")
+function fakeExportFolder() {
+  const files = new Map();
+  const state = { files, perm: "granted", ask: "granted", picks: 0 };
+  const handle = {
+    kind: "directory",
+    name: "CamBam",
+    queryPermission: async () => state.perm,
+    requestPermission: async () => (state.perm = state.ask),
+    async getFileHandle(name) {
+      return {
+        createWritable: async () => {
+          let size = 0;
+          return {
+            write: async (blob) => {
+              size += blob.size;
+            },
+            close: async () => {
+              files.set(name, size);
+            }
+          };
+        }
+      };
+    }
+  };
+  window.__exp = state;
+  window.showDirectoryPicker = async () => {
+    state.picks++;
+    return handle;
+  };
+}
+
+test("derniers exports : bouton discret, où sont les fichiers, dossier d'export choisi une fois", async () => {
+  const page = await open();
+  await page.addInitScript(fakeExportFolder);
+  await page.reload();
+  await page.waitForSelector(".sheet");
+  await idle(page);
+  const wrap = "#expWrap",
+    btn = "#btnExports",
+    panel = "#expPanel",
+    dot = "#btnExports .exp-dot";
+  const names = () => page.$$eval("#expPanel .exp-name", (v) => v.map((x) => x.textContent));
+  const where = () => page.textContent("#expPanel .exp-where");
+  // rien exporté : pas de bouton
+  assert.equal(await page.isVisible(wrap), false);
+  // un DXF téléchargé : le bouton paraît, avec le point bleu
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-dl=dxf][data-s="0"]')]);
+  const first = dl.suggestedFilename();
+  await page.waitForSelector(btn, { state: "visible" });
+  assert.equal(await page.isVisible(dot), true);
+  assert.equal(await page.getAttribute(btn, "aria-label"), "Derniers exports");
+  // ouvert : le fichier, « Téléchargements » et le raccourci du navigateur, « Choisir un dossier d'export… » ; le point s'efface
+  await page.click(btn);
+  await waitText(page, panel, /Derniers exports/);
+  assert.equal(await page.getAttribute(btn, "aria-expanded"), "true");
+  assert.equal(await page.isVisible(dot), false);
+  assert.deepEqual(await names(), [first]);
+  assert.match(await page.textContent("#expPanel .exp-time"), /maintenant/);
+  assert.match(await where(), /^Dans tes Téléchargements · pour les ouvrir : CtrlJ/);
+  assert.match(await where(), /Choisir un dossier d’export…/);
+  // un clic ailleurs le ferme ; Échap aussi, et le bouton garde la main
+  await page.mouse.click(5, 450);
+  assert.equal(await page.isVisible(panel), false);
+  await page.click(btn);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.isVisible(panel), false);
+  assert.ok(await page.evaluate(() => document.activeElement.id === "btnExports"));
+  // dossier choisi : les exports y vont directement, sans téléchargement
+  await page.click(btn);
+  await page.click('#expPanel [data-exp="choose"]');
+  await waitText(page, "#expPanel .exp-where", /^Dans le dossier CamBam · Changer · Ne plus utiliser$/);
+  assert.equal(await page.isVisible(panel), true, "le panneau reste ouvert");
+  await page.mouse.click(5, 450);
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await page.click('[data-dl=svg][data-s="0"]');
+  await page.waitForFunction(() => window.__exp.files.size === 1);
+  const svg = await page.evaluate(() => [...window.__exp.files.keys()][0]);
+  assert.match(svg, /\.svg$/);
+  assert.ok((await page.evaluate((n) => window.__exp.files.get(n), svg)) > 100, "fichier écrit en entier");
+  assert.equal(await page.isVisible(dot), true);
+  // « Tout le plan en DXF » : un fichier par panneau, tous dans le dossier
+  const sheets = await page.locator("[data-dl=dxf][data-s]").count();
+  await page.click('[data-dl="dxfall"]');
+  await page.waitForFunction(
+    (n) => [...window.__exp.files.keys()].filter((f) => f.endsWith(".dxf")).length >= n,
+    sheets,
+    { timeout: 10000 }
+  );
+  await page.click('[data-dl="pdfall"]');
+  await page.waitForFunction(() => [...window.__exp.files.keys()].some((n) => n.endsWith(".pdf")), null, {
+    timeout: 15000
+  });
+  assert.equal(downloads, 0, "rien dans les Téléchargements");
+  await page.click(btn);
+  await waitText(page, "#expPanel .exp-where", /CamBam/);
+  const listed = await names();
+  assert.ok(listed.length >= 3 && listed.length <= 5, "5 derniers au plus : " + listed);
+  assert.match(listed[0], /\.pdf$/);
+  assert.ok(listed.includes(svg));
+  // le navigateur ne donne plus l'accord (nouvelle visite) : le fichier part dans les Téléchargements, le panneau le dit
+  await page.mouse.click(5, 450);
+  await page.evaluate(() => {
+    window.__exp.perm = "prompt";
+    window.__exp.ask = "denied";
+  });
+  await Promise.all([page.waitForEvent("download"), page.click('[data-dl=dxf][data-s="0"]')]);
+  await page.click(btn);
+  await waitText(
+    page,
+    "#expPanel .exp-where",
+    /^Le dossier CamBam attend ton accord : le dernier fichier est parti dans les Téléchargements\. Autoriser$/
+  );
+  await page.evaluate(() => (window.__exp.ask = "granted"));
+  await page.click('#expPanel [data-exp="allow"]');
+  await waitText(page, "#expPanel .exp-where", /^Dans le dossier CamBam/);
+  assert.equal(await page.isVisible(panel), true, "le panneau reste ouvert après « Autoriser »");
+  // ne plus utiliser : retour aux Téléchargements
+  await page.click('#expPanel [data-exp="stop"]');
+  await waitText(page, "#expPanel .exp-where", /^Dans tes Téléchargements/);
+  await page.mouse.click(5, 450);
+  await Promise.all([page.waitForEvent("download"), page.click('[data-dl=svg][data-s="0"]')]);
+  // grille de test laser : notée aussi
+  await page.click("#tabLaser");
+  await page.click("#lzAdd");
+  await page.fill("#lzName", "Atelier");
+  await page.fill("#lzWatts", "60");
+  await page.click("#lzForm [type=submit]");
+  const [gridFile] = await Promise.all([page.waitForEvent("download"), page.click('#pageLaser [data-grid="svg"]')]);
+  await page.click("#tabNest");
+  // gardés après un rechargement ; en anglais
+  await page.reload();
+  await page.waitForSelector(".sheet");
+  await idle(page);
+  assert.equal(await page.isVisible(btn), true);
+  assert.equal(await page.isVisible(dot), false, "pas de point sans nouveau fichier");
+  await page.click("#btnSettings");
+  await page.selectOption("#langSel", "en");
+  await page.click("#btnCloseSet");
+  assert.equal(await page.getAttribute(btn, "aria-label"), "Recent exports");
+  await page.click(btn);
+  await waitText(page, panel, /Recent exports/);
+  assert.equal((await names())[0], gridFile.suggestedFilename());
+  assert.match(await where(), /^In your Downloads · to open them: CtrlJ/);
+  assert.match(await page.textContent("#expPanel .exp-time"), /now|ago/);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("derniers exports : pas de bouton sur téléphone (l'export passe par le partage), ni de choix de dossier sans le navigateur qui sait", async () => {
+  const phone = await open({
+    viewport: { width: 390, height: 844 },
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+    hasTouch: true,
+    isMobile: true
+  });
+  await phone.evaluate(() => {
+    navigator.share = undefined;
+  });
+  await Promise.all([phone.waitForEvent("download"), phone.click('[data-dl=dxf][data-s="0"]')]).catch(() => {});
+  await phone.waitForTimeout(300);
+  assert.equal(await phone.isVisible("#expWrap"), false);
+  await phone.context().close();
+  // Firefox, Safari : pas de dossier d'export, seulement les Téléchargements
+  const page = await open();
+  await page.addInitScript(() => delete window.showDirectoryPicker);
+  await page.reload();
+  await page.waitForSelector(".sheet");
+  await idle(page);
+  await Promise.all([page.waitForEvent("download"), page.click('[data-dl=dxf][data-s="0"]')]);
+  await page.click("#btnExports");
+  await waitText(page, "#expPanel .exp-where", /Téléchargements/);
+  assert.equal(await page.locator('#expPanel [data-exp="choose"]').count(), 0);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 test("projets dans un dossier : choisir, enregistrer, rouvrir, copie, clé débranchée, autorisation", async () => {
   const page = await open();
   await page.addInitScript(fakeFolderPicker);

@@ -3,7 +3,8 @@
    la grille de test à télécharger et l'envoi vers le carnet. Tes matières et tes valeurs : laser-materials.js. */
 
 import { buildDxfFile } from "../export/dxf.js";
-import { fileSlug, saveFile } from "../export/export-files.js";
+import { fileSlug } from "../export/export-files.js";
+import { saveExport } from "../export/export-folder.js";
 import { buildSvgFromPaths } from "../export/svg-writer.js";
 import { languageLocale, translate } from "../i18n/i18n.js";
 import { LASER_CUT_LIMIT, laserSettings, publishedThicknesses, speedForMachine } from "../laser/laser-settings.js";
@@ -342,7 +343,7 @@ function downloadGrid(kind) {
       fileSlug(laserMaterialName(input.material) + "-" + machineLabel(machine), "laser") +
       "." +
       kind;
-  saveFile(name, new Blob([data], { type: kind === "svg" ? "image/svg+xml" : "application/dxf" }))
+  saveExport(name, new Blob([data], { type: kind === "svg" ? "image/svg+xml" : "application/dxf" }))
     .then(function () {
       msg.textContent = translate("dl.done", { f: name });
     })

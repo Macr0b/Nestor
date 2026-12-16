@@ -107,6 +107,104 @@ h1 span {
   font-size: 13px;
   color: var(--muted);
 }
+/* derniers exports : bouton discret à gauche des Réglages, point bleu pour un nouveau fichier, petit panneau dessous */
+.exp-wrap {
+  position: relative;
+}
+.exp-wrap[hidden],
+.exp-dot[hidden],
+.exp-panel[hidden] {
+  display: none;
+}
+#btnExports {
+  position: relative;
+}
+#btnExports[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.exp-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.exp-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 35, 50, 0.16);
+  font-size: 13px;
+  text-align: start;
+}
+.exp-h {
+  margin: 0 0 6px;
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exp-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.exp-list li:last-child {
+  border-bottom: 0;
+}
+.exp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-time {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.exp-where {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+}
+/* liens du panneau : sans la flèche des autres liens, pour une ligne sobre */
+.exp-where .linkbtn::before {
+  content: none;
+}
+.exp-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.exp-keys kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 0 5px;
+  margin-inline-start: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 25%, var(--surface));
+}
 .cols {
   display: grid;
   gap: 20px;

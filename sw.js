@@ -1,6 +1,6 @@
 /* Service worker : fonctionnement hors ligne et mises à jour.
    À chaque nouvelle version, changer VERSION ci-dessous ET APP_VERSION dans src/version.js. */
-const VERSION = "1.10.17";
+const VERSION = "1.10.18";
 const CACHE = "nestor-" + VERSION;
 const FILES = [
   "./",
@@ -19,6 +19,8 @@ const FILES = [
   "css/theme.css",
   "src/export/dxf.js",
   "src/export/export-files.js",
+  "src/export/export-folder.js",
+  "src/export/recent-exports.js",
   "src/export/export-options.js",
   "src/export/offcuts.js",
   "src/export/svg.js",
@@ -113,6 +115,7 @@ const FILES = [
   "src/ui/quick-input.js",
   "src/ui/field-formulas.js",
   "src/ui/file-accept.js",
+  "src/ui/exports-button.js",
   "src/ui/manual-shape-picker.js",
   "src/project/manual-shapes.js",
   "src/ui/share-panel.js",

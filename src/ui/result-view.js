@@ -2,7 +2,8 @@
 /* Bloc résultat : chiffres, dessin de chaque panneau, boutons de téléchargement. */
 
 import { buildDxfFile } from "../export/dxf.js";
-import { exportPaths, fileSlug, saveFile, sheetSawCuts } from "../export/export-files.js";
+import { exportPaths, fileSlug, sheetSawCuts } from "../export/export-files.js";
+import { saveExport } from "../export/export-folder.js";
 import { countExport } from "../stats/export-stats.js";
 import { buildSvgFile } from "../export/svg.js";
 import { formatNumber, translate } from "../i18n/i18n.js";
@@ -319,7 +320,7 @@ function downloadPdf(which, projectSlug) {
   msg.textContent = translate("pdf.preparing");
   buildPlanPdf(session.lastResult, index)
     .then(function (bytes) {
-      return saveFile(name, new Blob([bytes], { type: "application/pdf" }));
+      return saveExport(name, new Blob([bytes], { type: "application/pdf" }));
     })
     .then(function () {
       msg.textContent = translate("dl.done", { f: name });
@@ -376,7 +377,7 @@ function downloadAllDxf(projectSlug) {
     chain = chain.then(function () {
       var file = sheetFile(si, "dxf", projectSlug);
       names.push(file.name);
-      return saveFile(file.name, file.blob).then(function () {
+      return saveExport(file.name, file.blob).then(function () {
         return new Promise(function (resolve) {
           setTimeout(resolve, 350);
         });
@@ -414,7 +415,7 @@ export function bindResultView() {
     var si = +b.dataset.s,
       msg = byId("dlmsg" + si),
       file = sheetFile(si, kind, projectSlug);
-    saveFile(file.name, file.blob)
+    saveExport(file.name, file.blob)
       .then(function () {
         msg.textContent = translate("dl.done", { f: file.name });
       })
