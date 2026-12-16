@@ -1,15 +1,32 @@
 /* Nestor — Copyright 2026 Robin Philippe (Macr0b) — Licence Nestor 1.0 (voir LICENSE). Nom et logos réservés (voir TRADEMARK.md). */
 /* Onglet Fraisage : fraise, matière, machine, et réglages conseillés. */
 
-.mill-page {
+.mill-page,
+.mill-main {
   display: grid;
   gap: 20px;
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 900px) {
-  .mill-page {
+  .mill-page,
+  .mill-main {
     grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
     align-items: start;
+  }
+}
+/* Fraisage : le formulaire et ses réglages forment un bloc ; « Comprendre le calcul » dessous */
+.mill-main {
+  grid-column: 1 / -1;
+}
+/* grand écran : les réglages conseillés restent à côté pendant qu'on descend dans la fraise, la matière et la machine
+   (comme le plan dans Imbrication), jusqu'au bas du formulaire ; plus hauts que l'écran, ils défilent dans leur colonne */
+@media screen and (min-width: 900px) {
+  .mill-main > .mill-results {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
   }
 }
 /* champs propres à un type de fraise (conique) : cachés quand ils ne servent pas */

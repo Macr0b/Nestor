@@ -98,6 +98,37 @@ describe("Ergonomie", { skip }, () => {
     await small.context().close();
   });
 
+  test("Fraisage : réglages conseillés collants sur grand écran (comme le plan), normaux sur petit écran", async () => {
+    const page = await open({ width: 1280, height: 600 });
+    await page.click("#tabMill");
+    const res = "#pageMill .mill-main > .mill-results";
+    assert.equal(await page.evaluate((sel) => getComputedStyle(document.querySelector(sel)).position, res), "sticky");
+    // le formulaire est plus haut que l'écran : en bas du formulaire, les réglages sont toujours là, en entier
+    const form = await page.locator("#pageMill .mill-main > .mill-form").boundingBox();
+    assert.ok(form.height > 600, `formulaire plus haut que l'écran (${form.height})`);
+    await page.evaluate(() => {
+      const f = document.querySelector("#pageMill .mill-main > .mill-form").getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + f.bottom - window.innerHeight);
+    });
+    await page.waitForTimeout(100);
+    const box = await page.locator(res).boundingBox();
+    assert.ok(box.y >= 0 && box.y <= 20, `réglages en haut de l'écran (${box.y})`);
+    assert.ok(box.y + box.height <= 600, "réglages entiers à l'écran (ou défilant dans leur colonne)");
+    assert.match(await page.textContent("#millValues"), /\d/);
+    // « Comprendre le calcul » en dessous : on y arrive, les réglages s'en vont avec la ligne du formulaire
+    await page.locator("#h-millTheory").scrollIntoViewIfNeeded();
+    const theory = await page.locator("#pageMill > .mill-theory").boundingBox();
+    const after = await page.locator(res).boundingBox();
+    assert.ok(after.y + after.height <= theory.y + 1, "pas de chevauchement avec « Comprendre le calcul »");
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+    const small = await open({ width: 700, height: 900 });
+    await small.click("#tabMill");
+    assert.equal(await small.evaluate((sel) => getComputedStyle(document.querySelector(sel)).position, res), "static");
+    assert.ok(await small.evaluate(() => document.documentElement.scrollWidth <= 700), "pas de défilement horizontal");
+    await small.context().close();
+  });
+
   test("lignes de pièces : 3 lignes, quantité à côté du nom, options sur toute la largeur", async () => {
     const page = await open();
     for (let i = 0; i < 4; i++) {

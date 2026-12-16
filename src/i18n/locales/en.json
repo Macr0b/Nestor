@@ -10,6 +10,7 @@
   "rn.cat.n": "New",
   "rn.cat.a": "Improved",
   "rn.cat.c": "Fixed",
+  "rn.11017.1": "Milling: on a large screen, the recommended settings stay beside you while you scroll down the form",
   "rn.11016.1": "Export counter: an export made offline is counted when the network is back, on the day it was made",
   "rn.11015.1": "Scale: open the padlock between width and length to change them independently (circles become ovals)",
   "rn.11015.2": "Milling: the depth per pass is now shown large, with the number of passes underneath",

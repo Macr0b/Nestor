@@ -10,6 +10,7 @@
   "rn.cat.n": "Neu",
   "rn.cat.a": "Verbessert",
   "rn.cat.c": "Behoben",
+  "rn.11017.1": "Fräsen: Auf großem Bildschirm bleiben die empfohlenen Einstellungen beim Scrollen durch das Formular sichtbar",
   "rn.11016.1": "Exportzähler: Ein offline gemachter Export wird gezählt, sobald das Netz zurück ist, am Tag des Exports",
   "rn.11015.1": "Maßstab: Das Schloss zwischen Breite und Länge öffnen, um sie unabhängig zu ändern (Kreise werden zu Ovalen)",
   "rn.11015.2": "Fräsen: Die Zustellung pro Durchgang steht jetzt groß, die Zahl der Durchgänge darunter",

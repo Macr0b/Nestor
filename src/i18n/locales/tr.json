@@ -10,6 +10,7 @@
   "rn.cat.n": "Yeni",
   "rn.cat.a": "İyileştirildi",
   "rn.cat.c": "Düzeltildi",
+  "rn.11017.1": "Frezeleme: büyük ekranda, formda aşağı inerken önerilen ayarlar yanında kalır",
   "rn.11016.1": "Dışa aktarma sayacı: çevrimdışı yapılan dışa aktarma, ağ geri gelince yapıldığı güne sayılır",
   "rn.11015.1": "Ölçek: genişlik ile uzunluk arasındaki kilidi açarak onları ayrı ayrı değiştirin (daireler ovale dönüşür)",
   "rn.11015.2": "Frezeleme: paso derinliği artık büyük gösteriliyor, paso sayısı altında",

@@ -10,6 +10,7 @@
   "rn.cat.n": "Nouveau",
   "rn.cat.a": "Amélioré",
   "rn.cat.c": "Corrigé",
+  "rn.11017.1": "Fraisage : sur grand écran, les réglages conseillés restent à côté pendant qu’on descend dans le formulaire",
   "rn.11016.1": "Compteur d’exports : un export fait hors connexion est compté au retour du réseau, au jour où il a été fait",
   "rn.11015.1": "Échelle : en ouvrant le cadenas entre largeur et longueur, elles se changent chacune de leur côté (les ronds deviennent ovales)",
   "rn.11015.2": "Fraisage : l’épaisseur de passe s’affiche en gros, le nombre de passes dessous",

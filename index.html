@@ -235,52 +235,55 @@
   </div>
 
   <div class="mill-page" id="pageMill" role="tabpanel" aria-labelledby="tabMill" hidden>
-    <section class="box mill-form" aria-labelledby="h-mill">
-      <div class="phead"><h2 id="h-mill" data-i18n="mill.title">Paramètres de fraisage</h2><button type="button" class="help-btn" data-guide="mill">?</button></div>
-      <p class="ctx-line" id="millProject"><span id="millProjectText"></span> <button type="button" class="linkbtn" id="millProjectGo" data-i18n="ctx.change">Changer dans Imbrication</button></p>
-      <div class="mill-grp">
-        <h3 data-i18n="mill.tool">Fraise</h3>
-        <div class="mill-types" id="millTypes" role="group" data-i18n-aria="mill.type" aria-label="Type"></div>
-        <div class="mill-tool">
-          <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input data-i18n-tip="tip.millDiameter" data-len type="text" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
-          <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input data-i18n-tip="tip.millFlutes" type="number" id="millFlutes" inputmode="numeric" min="1" max="12" step="1"></label>
-          <label class="f" id="millAngleField" hidden><span data-i18n="mill.angle">Angle de la pointe (°)</span><input type="number" id="millAngle" inputmode="decimal" min="1" max="179" step="any"></label>
-          <label class="f" id="millEngraveField" hidden><span data-i18n="mill.engraveDepth">Profondeur de gravure (mm)</span><input data-len type="text" id="millEngraveDepth" inputmode="decimal" min="0" step="any"></label>
+    <!-- fraise, matière et machine à gauche ; réglages conseillés à droite, qui restent à côté jusqu'au bas du formulaire -->
+    <div class="mill-main">
+      <section class="box mill-form" aria-labelledby="h-mill">
+        <div class="phead"><h2 id="h-mill" data-i18n="mill.title">Paramètres de fraisage</h2><button type="button" class="help-btn" data-guide="mill">?</button></div>
+        <p class="ctx-line" id="millProject"><span id="millProjectText"></span> <button type="button" class="linkbtn" id="millProjectGo" data-i18n="ctx.change">Changer dans Imbrication</button></p>
+        <div class="mill-grp">
+          <h3 data-i18n="mill.tool">Fraise</h3>
+          <div class="mill-types" id="millTypes" role="group" data-i18n-aria="mill.type" aria-label="Type"></div>
+          <div class="mill-tool">
+            <label class="f"><span data-i18n="mill.diameter">Diamètre (mm)</span><input data-i18n-tip="tip.millDiameter" data-len type="text" id="millDiameter" inputmode="decimal" min="0.1" step="any"></label>
+            <label class="f"><span data-i18n="mill.flutes">Nombre de dents</span><input data-i18n-tip="tip.millFlutes" type="number" id="millFlutes" inputmode="numeric" min="1" max="12" step="1"></label>
+            <label class="f" id="millAngleField" hidden><span data-i18n="mill.angle">Angle de la pointe (°)</span><input type="number" id="millAngle" inputmode="decimal" min="1" max="179" step="any"></label>
+            <label class="f" id="millEngraveField" hidden><span data-i18n="mill.engraveDepth">Profondeur de gravure (mm)</span><input data-len type="text" id="millEngraveDepth" inputmode="decimal" min="0" step="any"></label>
+          </div>
         </div>
-      </div>
-      <div class="mill-grp">
-        <h3 id="h-millMat" data-i18n="mill.material">Matière</h3>
-        <div class="mill-families" id="millFamilies" role="group" aria-labelledby="h-millMat"></div>
-        <button type="button" class="linkbtn" id="millPreciseBtn" aria-expanded="false" aria-controls="millPrecise"></button>
-        <div class="mill-precise" id="millPrecise" hidden></div>
-        <p class="mill-matinfo" id="millMatInfo" hidden></p>
-      </div>
-      <div class="mill-grp">
-        <h3><span data-i18n="mill.machine">Machine et travail</span> <button type="button" class="xp-btn" aria-controls="millSpindleHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
-        <div class="g4">
-          <label class="f"><span data-i18n="mill.spindleMinYour">Vitesse mini de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMin" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
-          <label class="f"><span data-i18n="mill.spindleMaxYour">Vitesse maxi de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMax" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
+        <div class="mill-grp">
+          <h3 id="h-millMat" data-i18n="mill.material">Matière</h3>
+          <div class="mill-families" id="millFamilies" role="group" aria-labelledby="h-millMat"></div>
+          <button type="button" class="linkbtn" id="millPreciseBtn" aria-expanded="false" aria-controls="millPrecise"></button>
+          <div class="mill-precise" id="millPrecise" hidden></div>
+          <p class="mill-matinfo" id="millMatInfo" hidden></p>
         </div>
-        <ul class="hint mill-spindle-help xp" id="millSpindleHint" hidden>
-          <li data-i18n="mill.spindleFrom"></li>
-          <li data-i18n="mill.spindleEffect"></li>
-          <li data-i18n="mill.spindleWhere"></li>
-        </ul>
-        <div class="g4">
-          <label class="f"><span data-i18n="mill.feedMax">Avance max (mm/min)</span><input data-i18n-tip="tip.millFeedMax" type="number" id="millFeedMax" inputmode="numeric" min="0" step="100"></label>
-          <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-i18n-tip="tip.millThickness" data-len type="text" id="millThickness" inputmode="decimal" min="0" step="any"></label>
+        <div class="mill-grp">
+          <h3><span data-i18n="mill.machine">Machine et travail</span> <button type="button" class="xp-btn" aria-controls="millSpindleHint" aria-expanded="false" data-i18n-aria="xp.btn" aria-label="Afficher l’explication">?</button></h3>
+          <div class="g4">
+            <label class="f"><span data-i18n="mill.spindleMinYour">Vitesse mini de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMin" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
+            <label class="f"><span data-i18n="mill.spindleMaxYour">Vitesse maxi de ta broche (tr/min)</span><input data-i18n-tip="tip.millSpindle" type="number" id="millSpindleMax" inputmode="numeric" min="0" step="100" aria-describedby="millSpindleHint"></label>
+          </div>
+          <ul class="hint mill-spindle-help xp" id="millSpindleHint" hidden>
+            <li data-i18n="mill.spindleFrom"></li>
+            <li data-i18n="mill.spindleEffect"></li>
+            <li data-i18n="mill.spindleWhere"></li>
+          </ul>
+          <div class="g4">
+            <label class="f"><span data-i18n="mill.feedMax">Avance max (mm/min)</span><input data-i18n-tip="tip.millFeedMax" type="number" id="millFeedMax" inputmode="numeric" min="0" step="100"></label>
+            <label class="f" id="millThicknessField"><span data-i18n="mill.thickness">Épaisseur à couper (mm)</span><input data-i18n-tip="tip.millThickness" data-len type="text" id="millThickness" inputmode="decimal" min="0" step="any"></label>
+          </div>
         </div>
-      </div>
-    </section>
-    <section class="box mill-results" aria-labelledby="h-millRes" aria-live="polite">
-      <h2 id="h-millRes" data-i18n="mill.results">Réglages conseillés</h2>
-      <div class="mill-values" id="millValues"></div>
-      <p class="hint" id="millPassPlan"></p>
-      <div class="nb-from"><button type="button" class="btn" id="btnKeepMilling" data-i18n="nb.keep">＋ Garder dans le carnet</button><span class="hint" data-i18n="nb.keepHint">Tu pourras corriger les valeurs vraiment utilisées et ajouter une note.</span></div>
-      <p class="hint" id="millRule"></p>
-      <ul class="mill-notes" id="millNotes"></ul>
-      <p class="hint" data-i18n="mill.prudent">Valeurs de départ prudentes : écoute la machine et ajuste.</p>
-    </section>
+      </section>
+      <section class="box mill-results" aria-labelledby="h-millRes" aria-live="polite">
+        <h2 id="h-millRes" data-i18n="mill.results">Réglages conseillés</h2>
+        <div class="mill-values" id="millValues"></div>
+        <p class="hint" id="millPassPlan"></p>
+        <div class="nb-from"><button type="button" class="btn" id="btnKeepMilling" data-i18n="nb.keep">＋ Garder dans le carnet</button><span class="hint" data-i18n="nb.keepHint">Tu pourras corriger les valeurs vraiment utilisées et ajouter une note.</span></div>
+        <p class="hint" id="millRule"></p>
+        <ul class="mill-notes" id="millNotes"></ul>
+        <p class="hint" data-i18n="mill.prudent">Valeurs de départ prudentes : écoute la machine et ajuste.</p>
+      </section>
+    </div>
     <section class="box mill-theory" aria-labelledby="h-millTheory">
       <h2 id="h-millTheory" data-i18n="mill.theory">Comprendre le calcul</h2>
       <div class="mill-theory-items">
