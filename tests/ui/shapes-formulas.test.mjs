@@ -548,4 +548,60 @@ describe("Formes, calculs gardés, bulles d'aide", { skip }, () => {
     assert.deepEqual(page.errors, []);
     await page.context().close();
   });
+
+  test("logo : trois rangements, un par clic, puis refus en tremblant ; 30 s plus tard, ça recommence", async () => {
+    const page = await open();
+    await page.clock.install();
+    const logo = "header.top h1";
+    const moved = () =>
+      page.$$eval("header.top .wordmark path, header.top .wordmark polygon", (v) => v.map((p) => p.style.transform));
+    const nope = () => page.$eval("header.top .wordmark", (s) => s.classList.contains("logo-nope"));
+    assert.equal((await moved()).length, 13);
+    assert.ok(
+      (await moved()).every((t) => t === ""),
+      "au repos"
+    );
+    const seen = [];
+    for (let k = 1; k <= 3; k++) {
+      await page.click(logo);
+      const spots = await moved();
+      assert.ok(
+        spots.every((t) => /^translate\(.+\) rotate\((0|90)deg\) scale\(/.test(t)),
+        `rangement ${k}`
+      );
+      seen.push(spots.join("|"));
+      // un clic pendant le mouvement est ignoré
+      await page.click(logo);
+      assert.equal((await moved()).join("|"), spots.join("|"));
+      await page.clock.runFor(650 + 1300);
+      assert.ok(
+        (await moved()).every((t) => t === ""),
+        `retour au nom après le rangement ${k}`
+      );
+      await page.clock.runFor(650);
+    }
+    assert.equal(new Set(seen).size, 3, "trois rangements différents");
+    // quatrième clic : il refuse, en tremblant, sans bouger ses pièces
+    await page.click(logo);
+    assert.equal(await nope(), true);
+    assert.ok((await moved()).every((t) => t === ""));
+    await page.clock.runFor(650);
+    assert.equal(await nope(), false);
+    // toujours non tant que 30 s ne sont pas passées
+    await page.clock.runFor(20000);
+    await page.click(logo);
+    assert.equal(await nope(), true);
+    assert.ok((await moved()).every((t) => t === ""));
+    await page.clock.runFor(10000);
+    // 30 s après le premier refus : le premier rangement revient
+    await page.click(logo);
+    assert.equal((await moved()).join("|"), seen[0]);
+    // « moins d'animations » demandé : rien ne glisse, le refus est une pulsation
+    const piece = "header.top .wordmark polygon";
+    assert.notEqual(await page.$eval(piece, (p) => getComputedStyle(p).transitionDuration), "0s");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await page.$eval(piece, (p) => getComputedStyle(p).transitionDuration), "0s");
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
 });

@@ -58,6 +58,49 @@ header.top h1 .wordmark {
   width: auto;
   max-width: 100%;
 }
+/* pièces du logo qui bougent (logo-play.js) : chacune tourne sur son propre centre */
+header.top h1 .wordmark path,
+header.top h1 .wordmark polygon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.65s cubic-bezier(0.5, 0, 0.2, 1);
+}
+header.top h1 .wordmark.logo-moving {
+  overflow: visible;
+}
+header.top h1 .wordmark.logo-nope {
+  animation: logo-nope 0.65s ease-in-out;
+}
+@keyframes logo-nope {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  48%,
+  81% {
+    transform: translateX(-5px) rotate(-1.5deg);
+  }
+  31%,
+  64% {
+    transform: translateX(5px) rotate(1.5deg);
+  }
+}
+/* moins d'animations demandé : les pièces apparaissent rangées sans glisser, le refus est une simple pulsation */
+@media (prefers-reduced-motion: reduce) {
+  header.top h1 .wordmark path,
+  header.top h1 .wordmark polygon {
+    transition: none;
+  }
+  header.top h1 .wordmark.logo-nope {
+    animation: logo-pulse 0.65s ease-in-out;
+  }
+}
+@keyframes logo-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
 .sr-only {
   position: absolute;
   width: 1px;
