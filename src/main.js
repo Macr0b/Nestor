@@ -41,6 +41,7 @@ import { bindUndo, resetHistory } from "./ui/undo.js";
 import { bindSharePanel } from "./ui/share-panel.js";
 import { isMobileDevice, relaxFileTypes } from "./ui/file-accept.js";
 import { bindExportsButton } from "./ui/exports-button.js";
+import { bindNewProject } from "./ui/new-project.js";
 import { bindMoveNotice } from "./ui/move-notice.js";
 import { bindTabs } from "./ui/tabs.js";
 import { bindUpdates } from "./ui/updates.js";
@@ -98,6 +99,8 @@ async function start() {
   relaxFileTypes(document, mobile);
   // derniers exports et dossier d'export (ordinateur)
   bindExportsButton(mobile);
+  // « + Nouveau » dans le cadre Projet
+  bindNewProject();
   // point de départ d'Annuler : le projet tel qu'il s'ouvre
   resetHistory();
   const versionLabel = document.getElementById("cartVer");

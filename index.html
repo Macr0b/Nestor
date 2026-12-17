@@ -106,10 +106,12 @@
   <div class="cols" id="pageNest" role="tabpanel" aria-labelledby="tabNest">
     <div class="side">
       <section class="box" aria-labelledby="h-proj">
-        <h2 id="h-proj" data-i18n="proj.title">Projet</h2>
+        <div class="phead"><h2 id="h-proj" data-i18n="proj.title">Projet</h2><button type="button" class="new-proj-btn" id="btnNewProj" aria-expanded="false" aria-controls="newProjAsk" data-i18n="proj.newBtn">+ Nouveau</button></div>
         <label class="f"><span data-i18n="proj.name">Nom du projet</span>
           <input type="text" id="projName" data-i18n-ph="proj.namePh">
         </label>
+        <!-- confirmation de « + Nouveau », dans le cadre (new-project.js) -->
+        <div class="new-proj-ask" id="newProjAsk" role="group" aria-labelledby="btnNewProj" hidden></div>
       </section>
 
       <section class="box" aria-labelledby="h-file">

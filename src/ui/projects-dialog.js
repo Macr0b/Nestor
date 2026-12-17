@@ -252,14 +252,29 @@ function newProject() {
     pending = { act: "new" };
     return refresh();
   }
+  return startNewProject();
+}
+
+/* Le projet en cours, pour la confirmation de « Nouveau » dans Imbrication : changements non enregistrés, nom, et
+   s'il est gardé quelque part (dans le navigateur ou un dossier). */
+export function projectStatus() {
+  return { dirty: hasChanges(), name: (state.name || "").trim(), kept: !!(state.id || state.folderFile) };
+}
+
+/* Nouveau projet vide : sans pièces ni fichiers, avec les panneaux, l'espace et la marge habituels. Rien à perdre
+   tant qu'on n'y touche pas. */
+export function startNewProject() {
   pending = null;
-  // nouveau projet : l'exemple du premier lancement, en gardant les panneaux habituels
+  // l'ancien plan parle des pièces de l'ancien projet : il ne doit plus servir (Coût, repères…)
+  session.lastResult = null;
   const fresh = createExampleProject();
   fresh.sheet = state.sheet;
+  fresh.types = [];
+  fresh.example = false;
   Object.assign(state, fresh, { id: null, folderFile: null });
   syncFileIds();
   renderAll();
-  savedJson = null;
+  savedJson = JSON.stringify(currentSnapshot());
   message(translate("proj.created"));
   return refresh();
 }

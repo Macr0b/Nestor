@@ -116,6 +116,7 @@ const FILES = [
   "src/ui/field-formulas.js",
   "src/ui/file-accept.js",
   "src/ui/exports-button.js",
+  "src/ui/new-project.js",
   "src/ui/manual-shape-picker.js",
   "src/project/manual-shapes.js",
   "src/ui/share-panel.js",

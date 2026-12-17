@@ -447,6 +447,46 @@ button:focus-visible,
   gap: 8px;
   flex-wrap: wrap;
 }
+/* « + Nouveau » à droite du titre Projet, discret comme les « ? » ; sa confirmation dans le cadre */
+.new-proj-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.new-proj-btn[aria-expanded="true"] {
+  opacity: 0.45;
+}
+.new-proj-ask {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--line) 18%, var(--surface));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.new-proj-ask[hidden] {
+  display: none;
+}
+.new-proj-ask.warn {
+  border-color: color-mix(in srgb, var(--warn, #c97a1e) 55%, var(--line));
+  background: color-mix(in srgb, var(--warn, #c97a1e) 10%, var(--surface));
+}
+.new-proj-ask p {
+  margin: 0;
+}
+.new-proj-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
 .thumb {
   width: 40px;
   height: 40px;

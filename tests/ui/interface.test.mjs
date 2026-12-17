@@ -1965,7 +1965,7 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     await page.waitForFunction(() => document.querySelectorAll("#projList .proj-row").length === 1);
     await waitText(page, "#projListMsg", /Projet supprimé/);
     await page.click("#btnCloseProf");
-    // gardé après rechargement ; nouveau projet : l'exemple, panneaux gardés
+    // gardé après rechargement ; nouveau projet : vide, panneaux gardés
     await page.reload();
     // le dernier onglet ouvert est gardé (Coût) : le panneau est dessiné mais caché
     await page.waitForSelector(".sheet", { state: "attached" });
@@ -1977,6 +1977,90 @@ describe("Interface : laser, PDF, projets, raccourcis", { skip }, () => {
     await page.waitForFunction(() => /Nouveau projet\./.test(document.querySelector("#projMsg").textContent));
     await page.click("#btnCloseProj");
     assert.equal(await page.inputValue("#projName"), "");
+    // nouveau projet : vide, sans les pièces d'exemple
+    assert.equal(await page.locator("#types .trow").count(), 0);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+  });
+
+  test("« + Nouveau » dans Imbrication : confirmation dans le cadre, projet vide, enregistrer d'abord si besoin", async () => {
+    const page = await open();
+    const ask = "#newProjAsk";
+    const askText = () => page.textContent(`${ask} p`);
+    const labels = () => page.$$eval(`${ask} [data-new]`, (v) => v.map((b) => b.textContent));
+    const panels = await page.$$eval(".pnl [data-k=L]", (v) => v.map((x) => x.value));
+    assert.ok((await page.locator("#types .trow").count()) > 0, "l'exemple à l'ouverture");
+    assert.equal(await page.textContent("#btnNewProj"), "+ Nouveau");
+    // exemple intact : simple question ; Annuler et Échap la referment, le bouton garde la main
+    await page.click("#btnNewProj");
+    assert.equal(await askText(), "Commencer un nouveau projet ?");
+    assert.deepEqual(await labels(), ["Nouveau projet", "Annuler"]);
+    assert.equal(await page.getAttribute("#btnNewProj", "aria-expanded"), "true");
+    assert.ok(await page.evaluate(() => document.activeElement.dataset.new === "go"), "le choix a le focus");
+    await page.click(`${ask} [data-new=cancel]`);
+    assert.equal(await page.isVisible(ask), false);
+    assert.ok(await page.evaluate(() => document.activeElement.id === "btnNewProj"));
+    await page.click("#btnNewProj");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.isVisible(ask), false);
+    assert.ok((await page.locator("#types .trow").count()) > 0, "rien n'a changé");
+    // nouveau : vide, mêmes panneaux, le curseur dans le nom
+    await page.click("#btnNewProj");
+    await page.click(`${ask} [data-new=go]`);
+    await idle(page);
+    assert.equal(await page.locator("#types .trow").count(), 0);
+    assert.deepEqual(await page.$$eval(".pnl [data-k=L]", (v) => v.map((x) => x.value)), panels);
+    assert.ok(await page.evaluate(() => document.activeElement.id === "projName"));
+    // vide sans y toucher : rien à perdre, simple question
+    await page.click("#btnNewProj");
+    assert.equal(await askText(), "Commencer un nouveau projet ?");
+    await page.click(`${ask} [data-new=cancel]`);
+    // des changements : la question le dit (orange), « Enregistrer puis nouveau » garde le projet
+    await page.fill("#projName", "Meuble TV");
+    await page.click('[data-src="manual"]');
+    await page.fill("#manL", "720");
+    await page.fill("#manW", "560");
+    await page.press("#manW", "Enter");
+    await idle(page);
+    assert.equal(await page.locator("#types .trow").count(), 1);
+    await page.click("#btnNewProj");
+    assert.equal(await askText(), "Commencer un nouveau projet ? Les changements non enregistrés seront perdus.");
+    assert.equal(await page.getAttribute(ask, "class"), "new-proj-ask warn");
+    assert.deepEqual(await labels(), ["Enregistrer puis nouveau", "Nouveau sans enregistrer", "Annuler"]);
+    await page.click(`${ask} [data-new=save]`);
+    await page.waitForFunction(() => document.querySelectorAll("#types .trow").length === 0);
+    assert.equal(await page.inputValue("#projName"), "");
+    await page.click("#btnProfile");
+    await page.waitForFunction(() => /Meuble TV/.test(document.querySelector("#projList").textContent));
+    // projet enregistré rouvert, sans changement : « reste dans tes projets »
+    await page.click('#projList [data-act="open"]');
+    await page.waitForFunction(() => /ouvert/.test(document.querySelector("#projListMsg").textContent));
+    await page.click("#btnCloseProf");
+    await page.click("#tabNest");
+    await idle(page);
+    assert.equal(await page.inputValue("#projName"), "Meuble TV");
+    await page.click("#btnNewProj");
+    assert.equal(await askText(), "Commencer un nouveau projet ? « Meuble TV » reste dans tes projets.");
+    assert.deepEqual(await labels(), ["Nouveau projet", "Annuler"]);
+    await page.click(`${ask} [data-new=cancel]`);
+    // changé puis « Nouveau sans enregistrer » : le changement est perdu, le projet enregistré reste tel quel
+    await page.fill("#projName", "Meuble TV 2");
+    await page.click("#btnNewProj");
+    await page.click(`${ask} [data-new=go]`);
+    await idle(page);
+    assert.equal(await page.inputValue("#projName"), "");
+    assert.equal(await page.locator("#types .trow").count(), 0);
+    await page.click("#btnProfile");
+    await page.waitForFunction(() => document.querySelectorAll("#projList .proj-row").length === 1);
+    assert.match(await page.textContent("#projList"), /Meuble TV(?! 2)/);
+    await page.click("#btnCloseProf");
+    // en anglais
+    await page.click("#btnSettings");
+    await page.selectOption("#langSel", "en");
+    await page.click("#btnCloseSet");
+    assert.equal(await page.textContent("#btnNewProj"), "+ New");
+    await page.click("#btnNewProj");
+    assert.equal(await askText(), "Start a new project?");
     assert.deepEqual(page.errors, []);
     await page.context().close();
   });
